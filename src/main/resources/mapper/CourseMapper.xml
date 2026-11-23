@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.homework.mapper.CourseMapper">
+
+    <sql id="joinTeacher">LEFT JOIN hw_user t ON c.teacher_id = t.id</sql>
+    <sql id="cols">c.id, c.course_name, c.course_code, c.teacher_id, t.real_name AS teacher_name,
+        c.semester, c.credit, c.description, c.status, c.create_time</sql>
+    <sql id="filter">
+        <if test="keyword != null and keyword != ''">
+            AND (c.course_name LIKE CONCAT('%', #{keyword}, '%') OR c.course_code LIKE CONCAT('%', #{keyword}, '%')
+                 OR t.real_name LIKE CONCAT('%', #{keyword}, '%'))
+        </if>
+        <if test="semester != null and semester != ''">AND c.semester = #{semester}</if>
+        <if test="teacherId != null">AND c.teacher_id = #{teacherId}</if>
+    </sql>
+
+    <select id="selectList" resultType="Course">
+        SELECT <include refid="cols"/> FROM hw_course c <include refid="joinTeacher"/>
+        WHERE 1 = 1 <include refid="filter"/>
+        ORDER BY c.id DESC LIMIT #{offset}, #{pageSize}
+    </select>
+
+    <select id="countList" resultType="long">
+        SELECT COUNT(*) FROM hw_course c <include refid="joinTeacher"/>
+        WHERE 1 = 1 <include refid="filter"/>
+    </select>
+
+    <select id="selectById" resultType="Course">
+        SELECT <include refid="cols"/> FROM hw_course c <include refid="joinTeacher"/> WHERE c.id = #{id}
+    </select>
+
+    <select id="selectAll" resultType="Course">
+        SELECT <include refid="cols"/> FROM hw_course c <include refid="joinTeacher"/>
+        WHERE c.status = 1 ORDER BY c.id DESC
+    </select>
+
+    <insert id="insert" parameterType="Course" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO hw_course (course_name, course_code, teacher_id, semester, credit, description, status)
+        VALUES (#{courseName}, #{courseCode}, #{teacherId}, #{semester}, IFNULL(#{credit}, 3), #{description},
+                IFNULL(#{status}, 1))
+    </insert>
+
+    <update id="update" parameterType="Course">
+        UPDATE hw_course SET course_name = #{courseName}, course_code = #{courseCode}, teacher_id = #{teacherId},
+            semester = #{semester}, credit = #{credit}, description = #{description}, status = #{status}
+        WHERE id = #{id}
+    </update>
+
+    <update id="updateStatus">
+        UPDATE hw_course SET status = #{status} WHERE id = #{id}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM hw_course WHERE id = #{id}
+    </delete>
+</mapper>

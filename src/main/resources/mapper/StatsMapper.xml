@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.homework.mapper.StatsMapper">
+
+    <!-- 工作台概览：按角色自动缩小统计范围 -->
+    <select id="overview" resultType="map">
+        SELECT
+        <choose>
+            <when test="role == 'TEACHER'">
+                (SELECT COUNT(*) FROM hw_course WHERE status = 1 AND teacher_id = #{userId}) AS courseCount,
+                (SELECT COUNT(*) FROM hw_assignment a JOIN hw_course c ON a.course_id = c.id
+                 WHERE a.status = 1 AND c.teacher_id = #{userId}) AS assignmentCount,
+                (SELECT COUNT(*) FROM hw_submission s JOIN hw_assignment a ON s.assignment_id = a.id
+                 JOIN hw_course c ON a.course_id = c.id WHERE c.teacher_id = #{userId}) AS submissionCount,
+                (SELECT COUNT(*) FROM hw_submission s JOIN hw_assignment a ON s.assignment_id = a.id
+                 JOIN hw_course c ON a.course_id = c.id
+                 WHERE c.teacher_id = #{userId} AND s.status = 'SUBMITTED') AS pendingCount,
+                (SELECT COUNT(*) FROM hw_submission s JOIN hw_assignment a ON s.assignment_id = a.id
+                 JOIN hw_course c ON a.course_id = c.id
+                 WHERE c.teacher_id = #{userId} AND s.status = 'GRADED') AS gradedCount,
+                (SELECT COUNT(*) FROM hw_submission s JOIN hw_assignment a ON s.assignment_id = a.id
+                 JOIN hw_course c ON a.course_id = c.id
+                 WHERE c.teacher_id = #{userId} AND s.status = 'RETURNED') AS returnedCount
+            </when>
+            <when test="role == 'STUDENT'">
+                0 AS courseCount,
+                (SELECT COUNT(*) FROM hw_assignment a JOIN hw_course c ON a.course_id = c.id
+                 WHERE a.status = 1 AND c.status = 1) AS assignmentCount,
+                (SELECT COUNT(*) FROM hw_submission WHERE student_id = #{userId}) AS submissionCount,
+                (SELECT COUNT(*) FROM hw_submission WHERE student_id = #{userId} AND status = 'SUBMITTED') AS pendingCount,
+                (SELECT COUNT(*) FROM hw_submission WHERE student_id = #{userId} AND status = 'GRADED') AS gradedCount,
+                (SELECT COUNT(*) FROM hw_submission WHERE student_id = #{userId} AND status = 'RETURNED') AS returnedCount
+            </when>
+            <otherwise>
+                (SELECT COUNT(*) FROM hw_user WHERE status = 1) AS userCount,
+                (SELECT COUNT(*) FROM hw_course WHERE status = 1) AS courseCount,
+                (SELECT COUNT(*) FROM hw_assignment WHERE status = 1) AS assignmentCount,
+                (SELECT COUNT(*) FROM hw_submission) AS submissionCount,
+                (SELECT COUNT(*) FROM hw_submission WHERE status = 'SUBMITTED') AS pendingCount,
+                (SELECT COUNT(*) FROM hw_submission WHERE status = 'GRADED') AS gradedCount,
+                (SELECT COUNT(*) FROM hw_submission WHERE status = 'RETURNED') AS returnedCount
+            </otherwise>
+        </choose>
+    </select>
+
+    <select id="scoreDistribution" resultType="map">
+        SELECT CASE
+                 WHEN s.score &gt;= 90 THEN '90-100'
+                 WHEN s.score &gt;= 80 THEN '80-89'
+                 WHEN s.score &gt;= 70 THEN '70-79'
+                 WHEN s.score &gt;= 60 THEN '60-69'
+                 ELSE '0-59' END AS name,
+               COUNT(*) AS value
+        FROM hw_submission s
+        JOIN hw_assignment a ON s.assignment_id = a.id
+        JOIN hw_course c ON a.course_id = c.id
+        WHERE s.status = 'GRADED' AND s.score IS NOT NULL
+        <if test="courseId != null">AND a.course_id = #{courseId}</if>
+        <if test="teacherId != null">AND c.teacher_id = #{teacherId}</if>
+        <if test="studentId != null">AND s.student_id = #{studentId}</if>
+        GROUP BY name ORDER BY name DESC
+    </select>
+
+    <select id="completionByCourse" resultType="map">
+        SELECT c.course_name AS name,
+               (SELECT COUNT(*) FROM hw_assignment a WHERE a.course_id = c.id AND a.status = 1) *
+               (SELECT COUNT(*) FROM hw_user WHERE role = 'STUDENT' AND status = 1) AS total,
+               (SELECT COUNT(*) FROM hw_submission s JOIN hw_assignment a2 ON s.assignment_id = a2.id
+                WHERE a2.course_id = c.id) AS submitted
+        FROM hw_course c WHERE c.status = 1
+        <if test="teacherId != null">AND c.teacher_id = #{teacherId}</if>
+        ORDER BY c.id
+    </select>
+
+    <select id="submissionTrend" resultType="map">
+        SELECT DATE_FORMAT(s.submit_time, '%m-%d') AS name, COUNT(*) AS value
+        FROM hw_submission s
+        JOIN hw_assignment a ON s.assignment_id = a.id
+        JOIN hw_course c ON a.course_id = c.id
+        WHERE s.submit_time &gt;= DATE_SUB(NOW(), INTERVAL 30 DAY)
+        <if test="courseId != null">AND a.course_id = #{courseId}</if>
+        <if test="teacherId != null">AND c.teacher_id = #{teacherId}</if>
+        GROUP BY DATE_FORMAT(s.submit_time, '%m-%d') ORDER BY DATE_FORMAT(s.submit_time, '%m-%d')
+    </select>
+</mapper>

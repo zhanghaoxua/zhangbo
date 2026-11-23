@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.homework.mapper.UserMapper">
+
+    <sql id="filter">
+        <if test="keyword != null and keyword != ''">
+            AND (username LIKE CONCAT('%', #{keyword}, '%') OR real_name LIKE CONCAT('%', #{keyword}, '%')
+                 OR student_no LIKE CONCAT('%', #{keyword}, '%'))
+        </if>
+        <if test="role != null and role != ''">AND role = #{role}</if>
+    </sql>
+
+    <select id="selectByUsername" resultType="User">
+        SELECT * FROM hw_user WHERE username = #{username}
+    </select>
+
+    <select id="selectById" resultType="User">
+        SELECT * FROM hw_user WHERE id = #{id}
+    </select>
+
+    <select id="selectList" resultType="User">
+        SELECT * FROM hw_user WHERE 1 = 1
+        <include refid="filter"/>
+        ORDER BY id LIMIT #{offset}, #{pageSize}
+    </select>
+
+    <select id="countList" resultType="long">
+        SELECT COUNT(*) FROM hw_user WHERE 1 = 1
+        <include refid="filter"/>
+    </select>
+
+    <select id="selectByRole" resultType="User">
+        SELECT * FROM hw_user WHERE role = #{role} AND status = 1 ORDER BY id
+    </select>
+
+    <insert id="insert" parameterType="User" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO hw_user (username, password, real_name, role, student_no, class_name, email, phone, status)
+        VALUES (#{username}, #{password}, #{realName}, #{role}, #{studentNo}, #{className}, #{email}, #{phone},
+                IFNULL(#{status}, 1))
+    </insert>
+
+    <update id="update" parameterType="User">
+        UPDATE hw_user SET real_name = #{realName}, role = #{role}, student_no = #{studentNo},
+            class_name = #{className}, email = #{email}, phone = #{phone}, status = #{status}
+        WHERE id = #{id}
+    </update>
+
+    <update id="updateProfile" parameterType="User">
+        UPDATE hw_user SET real_name = #{realName}, student_no = #{studentNo}, class_name = #{className},
+            email = #{email}, phone = #{phone} WHERE id = #{id}
+    </update>
+
+    <update id="updatePassword">
+        UPDATE hw_user SET password = #{password} WHERE id = #{id}
+    </update>
+
+    <update id="updateStatus">
+        UPDATE hw_user SET status = #{status} WHERE id = #{id}
+    </update>
+
+    <update id="updateLastLogin">
+        UPDATE hw_user SET last_login_time = NOW() WHERE id = #{id}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM hw_user WHERE id = #{id}
+    </delete>
+</mapper>

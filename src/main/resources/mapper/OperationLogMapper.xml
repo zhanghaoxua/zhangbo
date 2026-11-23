@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.homework.mapper.OperationLogMapper">
+
+    <sql id="filter">
+        <if test="keyword != null and keyword != ''">
+            AND (username LIKE CONCAT('%', #{keyword}, '%') OR module LIKE CONCAT('%', #{keyword}, '%')
+                 OR operation LIKE CONCAT('%', #{keyword}, '%') OR detail LIKE CONCAT('%', #{keyword}, '%'))
+        </if>
+        <if test="startTime != null and startTime != ''">AND create_time &gt;= #{startTime}</if>
+        <if test="endTime != null and endTime != ''">AND create_time &lt;= CONCAT(#{endTime}, ' 23:59:59')</if>
+    </sql>
+
+    <insert id="insert" parameterType="OperationLog" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO hw_operation_log (user_id, username, module, operation, detail, ip)
+        VALUES (#{userId}, #{username}, #{module}, #{operation}, #{detail}, #{ip})
+    </insert>
+
+    <select id="selectList" resultType="OperationLog">
+        SELECT * FROM hw_operation_log WHERE 1 = 1 <include refid="filter"/>
+        ORDER BY create_time DESC, id DESC LIMIT #{offset}, #{pageSize}
+    </select>
+
+    <select id="countList" resultType="long">
+        SELECT COUNT(*) FROM hw_operation_log WHERE 1 = 1 <include refid="filter"/>
+    </select>
+</mapper>

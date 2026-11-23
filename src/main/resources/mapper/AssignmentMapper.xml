@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.homework.mapper.AssignmentMapper">
+
+    <sql id="cols">a.id, a.course_id, c.course_name, a.title, a.description, a.deadline, a.max_score,
+        a.allow_late, a.requirement, a.create_by, a.status, a.create_time, a.update_time,
+        (SELECT COUNT(*) FROM hw_submission s WHERE s.assignment_id = a.id) AS submitted_count</sql>
+    <sql id="joins">JOIN hw_course c ON a.course_id = c.id</sql>
+    <sql id="filter">
+        <if test="keyword != null and keyword != ''">
+            AND (a.title LIKE CONCAT('%', #{keyword}, '%') OR c.course_name LIKE CONCAT('%', #{keyword}, '%'))
+        </if>
+        <if test="courseId != null">AND a.course_id = #{courseId}</if>
+        <if test="status != null">AND a.status = #{status}</if>
+        <if test="teacherId != null">AND c.teacher_id = #{teacherId}</if>
+        <if test="studentId != null">AND a.status = 1 AND c.status = 1</if>
+    </sql>
+
+    <select id="selectList" resultType="Assignment">
+        SELECT <include refid="cols"/> FROM hw_assignment a <include refid="joins"/>
+        WHERE 1 = 1 <include refid="filter"/>
+        ORDER BY a.deadline ASC, a.id DESC LIMIT #{offset}, #{pageSize}
+    </select>
+
+    <select id="countList" resultType="long">
+        SELECT COUNT(*) FROM hw_assignment a <include refid="joins"/>
+        WHERE 1 = 1 <include refid="filter"/>
+    </select>
+
+    <select id="selectById" resultType="Assignment">
+        SELECT <include refid="cols"/> FROM hw_assignment a <include refid="joins"/> WHERE a.id = #{id}
+    </select>
+
+    <select id="selectByCourseId" resultType="Assignment">
+        SELECT <include refid="cols"/> FROM hw_assignment a <include refid="joins"/>
+        WHERE a.course_id = #{courseId} AND a.status = 1 ORDER BY a.deadline
+    </select>
+
+    <insert id="insert" parameterType="Assignment" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO hw_assignment (course_id, title, description, deadline, max_score, allow_late, requirement,
+                                   create_by, status)
+        VALUES (#{courseId}, #{title}, #{description}, #{deadline}, IFNULL(#{maxScore}, 100),
+                IFNULL(#{allowLate}, 0), #{requirement}, #{createBy}, IFNULL(#{status}, 1))
+    </insert>
+
+    <update id="update" parameterType="Assignment">
+        UPDATE hw_assignment SET course_id = #{courseId}, title = #{title}, description = #{description},
+            deadline = #{deadline}, max_score = #{maxScore}, allow_late = #{allowLate},
+            requirement = #{requirement}, status = #{status} WHERE id = #{id}
+    </update>
+
+    <update id="updateStatus">
+        UPDATE hw_assignment SET status = #{status} WHERE id = #{id}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM hw_assignment WHERE id = #{id}
+    </delete>
+</mapper>
