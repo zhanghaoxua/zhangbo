@@ -1,0 +1,33 @@
+server:
+  port: ${SERVER_PORT:9090}
+  servlet:
+    context-path: /
+
+spring:
+  application:
+    name: course-homework-system
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: jdbc:mysql://${DB_HOST:localhost}:${DB_PORT:3307}/${DB_NAME:course_homework}?useUnicode=true&characterEncoding=utf-8&useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true
+    username: ${DB_USERNAME:root}
+    password: ${DB_PASSWORD:root}
+  jackson:
+    time-zone: Asia/Shanghai
+    date-format: yyyy-MM-dd HH:mm:ss
+  servlet:
+    multipart:
+      max-file-size: 20MB
+      max-request-size: 25MB
+
+mybatis:
+  mapper-locations: classpath:mapper/*.xml
+  type-aliases-package: com.example.homework.entity
+  configuration:
+    map-underscore-to-camel-case: true
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+
+# 应用自定义配置：全部使用相对路径，避免固定绝对路径导致无法迁移
+app:
+  upload-dir: ${UPLOAD_DIR:./data/uploads}
+  max-upload-mb: 20
+  similarity-threshold: 0.6
