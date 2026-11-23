@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>登录 - 高校课程作业提交批改系统</title>
+    <link rel="stylesheet" href="/vendor/bootstrap.min.css">
+    <link rel="stylesheet" href="/css/app.css">
+</head>
+<body class="login-page">
+<div class="login-card">
+    <div class="login-logo">✦</div>
+    <div class="login-title">高校课程作业提交批改系统</div>
+    <div class="login-sub">Course Assignment Submission &amp; Grading System</div>
+
+    <ul class="nav nav-pills nav-fill mb-3" role="tablist">
+        <li class="nav-item" role="presentation"><button class="nav-link active" data-bs-toggle="pill" data-bs-target="#pane-login" type="button">登录</button></li>
+        <li class="nav-item" role="presentation"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#pane-register" type="button">注册</button></li>
+    </ul>
+
+    <div class="tab-content">
+        <div class="tab-pane fade show active" id="pane-login">
+            <form id="loginForm">
+                <div class="mb-3"><label class="form-label">账号</label><input id="loginUser" class="form-control" placeholder="学号 / 教师账号 / admin" required></div>
+                <div class="mb-3"><label class="form-label">密码</label><input id="loginPwd" type="password" class="form-control" placeholder="请输入密码" required></div>
+                <div id="loginError" class="text-danger small mb-2" style="min-height:18px"></div>
+                <button class="btn btn-primary w-100" type="submit">登 录</button>
+            </form>
+            <div class="demo-tip mt-3">
+                演示账号（密码均为 <b>123456</b>）：
+                <button type="button" data-user="admin">管理员 admin</button>
+                <button type="button" data-user="teacher1">教师 teacher1</button>
+                <button type="button" data-user="20240101">学生 20240101</button>
+            </div>
+        </div>
+
+        <div class="tab-pane fade" id="pane-register">
+            <form id="registerForm">
+                <div class="row g-2">
+                    <div class="col-6"><label class="form-label">账号</label><input id="regUser" class="form-control" required></div>
+                    <div class="col-6"><label class="form-label">姓名</label><input id="regName" class="form-control" required></div>
+                    <div class="col-6"><label class="form-label">密码（≥6位）</label><input id="regPwd" type="password" class="form-control" minlength="6" required></div>
+                    <div class="col-6"><label class="form-label">角色</label>
+                        <select id="regRole" class="form-select"><option value="STUDENT">学生</option><option value="TEACHER">教师</option></select>
+                    </div>
+                    <div class="col-6"><label class="form-label">学号</label><input id="regNo" class="form-control"></div>
+                    <div class="col-6"><label class="form-label">班级</label><input id="regClass" class="form-control"></div>
+                    <div class="col-12"><label class="form-label">邮箱</label><input id="regEmail" type="email" class="form-control"></div>
+                </div>
+                <div id="regMsg" class="small mt-2" style="min-height:18px"></div>
+                <button class="btn btn-primary w-100 mt-2" type="submit">注册账号</button>
+            </form>
+        </div>
+    </div>
+</div>
+<script src="/vendor/bootstrap.bundle.min.js"></script>
+<script src="/js/api.js"></script>
+<script>
+    document.querySelectorAll('.demo-tip button').forEach(btn => btn.addEventListener('click', () => {
+        document.getElementById('loginUser').value = btn.dataset.user;
+        document.getElementById('loginPwd').value = '123456';
+    }));
+
+    document.getElementById('loginForm').addEventListener('submit', async e => {
+        e.preventDefault();
+        const err = document.getElementById('loginError');
+        err.textContent = '';
+        try {
+            await api.post('/api/auth/login', {
+                username: document.getElementById('loginUser').value.trim(),
+                password: document.getElementById('loginPwd').value
+            });
+            location.href = '/app.html';
+        } catch (ex) { err.textContent = ex.message; }
+    });
+
+    document.getElementById('registerForm').addEventListener('submit', async e => {
+        e.preventDefault();
+        const msg = document.getElementById('regMsg');
+        msg.className = 'small mt-2 text-primary';
+        msg.textContent = '正在提交...';
+        try {
+            await api.post('/api/auth/register', {
+                username: document.getElementById('regUser').value.trim(),
+                realName: document.getElementById('regName').value.trim(),
+                password: document.getElementById('regPwd').value,
+                role: document.getElementById('regRole').value,
+                studentNo: document.getElementById('regNo').value.trim(),
+                className: document.getElementById('regClass').value.trim(),
+                email: document.getElementById('regEmail').value.trim()
+            });
+            msg.className = 'small mt-2 text-success';
+            msg.textContent = '注册成功！请切换到登录页登录。';
+            e.target.reset();
+        } catch (ex) { msg.className = 'small mt-2 text-danger'; msg.textContent = ex.message; }
+    });
+</script>
+</body>
+</html>
