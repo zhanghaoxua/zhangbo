@@ -24,4 +24,9 @@ public interface SubmissionMapper {
     int deleteById(Long id);
     /** 成绩分析：按学生汇总得分 */
     List<Map<String, Object>> selectGradeSummary(@Param("courseId") Long courseId, @Param("teacherId") Long teacherId);
+
+    /** 互评列表：已发布作业下的提交，带评论数 */
+    List<Submission> selectReviewList(@Param("assignmentId") Long assignmentId, @Param("keyword") String keyword,
+                                      @Param("offset") Integer offset, @Param("pageSize") Integer pageSize);
+    Long countReviewList(@Param("assignmentId") Long assignmentId, @Param("keyword") String keyword);
 }

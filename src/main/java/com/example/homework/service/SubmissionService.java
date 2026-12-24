@@ -20,16 +20,21 @@ public class SubmissionService {
     private final AssignmentService assignmentService;
     private final FileStorageUtil fileStorage;
     private final LogService logService;
+    private final RubricService rubricService;
+    private final ProctorService proctorService;
 
     @Value("${app.similarity-threshold:0.6}")
     private double similarityThreshold;
 
     public SubmissionService(SubmissionMapper submissionMapper, AssignmentService assignmentService,
-                             FileStorageUtil fileStorage, LogService logService) {
+                             FileStorageUtil fileStorage, LogService logService, RubricService rubricService,
+                             ProctorService proctorService) {
         this.submissionMapper = submissionMapper;
         this.assignmentService = assignmentService;
         this.fileStorage = fileStorage;
         this.logService = logService;
+        this.rubricService = rubricService;
+        this.proctorService = proctorService;
     }
 
     public PageResult<Submission> page(Long assignmentId, Long studentId, Long courseId, String status,
@@ -68,8 +73,8 @@ public class SubmissionService {
             throw new IllegalStateException("该作业尚未发布");
         }
         LocalDateTime now = LocalDateTime.now();
-        if (assignment.getDeadline().isBefore(now)
-                && (assignment.getAllowLate() == null || assignment.getAllowLate() != 1)) {
+        boolean late = assignment.getDeadline().isBefore(now);
+        if (late && (assignment.getAllowLate() == null || assignment.getAllowLate() != 1)) {
             throw new IllegalStateException("作业已截止且不允许迟交");
         }
         if ((content == null || content.trim().isEmpty()) && (file == null || file.isEmpty())) {
@@ -86,8 +91,10 @@ public class SubmissionService {
             existing.setContent(content);
             existing.setFileName(file == null || file.isEmpty() ? null : file.getOriginalFilename());
             existing.setFilePath(path);
+            existing.setIsLate(late ? 1 : 0);
             submissionMapper.updateResubmit(existing);
-            logService.record("提交", "重交", "重交作业：" + assignment.getTitle());
+            logService.record("提交", "重交", "重交作业：" + assignment.getTitle() + (late ? "（迟交）" : ""));
+            proctorService.recordEvent(existing.getId(), assignmentId, user.getId(), "RESUBMIT");
             return submissionMapper.selectById(existing.getId());
         }
         Submission submission = new Submission();
@@ -96,14 +103,17 @@ public class SubmissionService {
         submission.setContent(content == null ? "" : content.trim());
         submission.setFileName(file == null || file.isEmpty() ? null : file.getOriginalFilename());
         submission.setFilePath(path);
+        submission.setIsLate(late ? 1 : 0);
         submissionMapper.insert(submission);
-        logService.record("提交", "提交", "提交作业：" + assignment.getTitle());
+        logService.record("提交", "提交", "提交作业：" + assignment.getTitle() + (late ? "（迟交）" : ""));
+        proctorService.recordEvent(submission.getId(), assignmentId, user.getId(), "SUBMIT");
         return submissionMapper.selectById(submission.getId());
     }
 
-    /** 教师批改：GRADED=通过并给分，RETURNED=退回重交 */
+    /** 教师批改：GRADED=通过并给分，RETURNED=退回重交；支持评分细则与迟交扣分 */
     @Transactional
-    public void grade(Long id, BigDecimal score, String feedback, String status) {
+    public void grade(Long id, BigDecimal score, String feedback, String status,
+                      List<Map<String, Object>> rubricScores) {
         User user = AuthContext.requireRole("TEACHER", "ADMIN");
         Submission submission = getById(id);
         Assignment assignment = assignmentService.getById(submission.getAssignmentId());
@@ -115,12 +125,26 @@ public class SubmissionService {
         }
         BigDecimal value = score;
         if ("GRADED".equals(status)) {
+            // 评分细则优先：逐项得分合计作为原始分
+            if (rubricScores != null && !rubricScores.isEmpty()) {
+                value = rubricService.saveScores(id, rubricScores);
+            }
             if (value == null || value.compareTo(BigDecimal.ZERO) < 0
                     || value.compareTo(assignment.getMaxScore()) > 0) {
                 throw new IllegalStateException("分数需在 0 到 " + assignment.getMaxScore() + " 之间");
             }
+            // 迟交扣分策略
+            if (submission.getIsLate() != null && submission.getIsLate() == 1
+                    && assignment.getLatePenalty() != null
+                    && assignment.getLatePenalty().compareTo(BigDecimal.ZERO) > 0) {
+                value = value.subtract(assignment.getLatePenalty());
+                if (value.compareTo(BigDecimal.ZERO) < 0) {
+                    value = BigDecimal.ZERO;
+                }
+            }
         } else {
             value = null;
+            rubricService.listScores(id); // 退回时保留细则得分，不清空
         }
         Submission update = new Submission();
         update.setId(id);
@@ -129,8 +153,10 @@ public class SubmissionService {
         update.setStatus(status);
         update.setGradedBy(user.getId());
         submissionMapper.updateGrade(update);
-        logService.record("提交", "批改", ("GRADED".equals(status) ? "批改 scored " + value : "退回重交")
-                + "：" + assignment.getTitle() + "（学生 " + submission.getStudentName() + "）");
+        String detail = ("GRADED".equals(status) ? "批改得分 " + value : "退回重交")
+                + "：" + assignment.getTitle() + "（学生 " + submission.getStudentName() + "）"
+                + (submission.getIsLate() != null && submission.getIsLate() == 1 ? " [迟交]" : "");
+        logService.record("提交", "批改", detail);
     }
 
     @Transactional
@@ -169,6 +195,55 @@ public class SubmissionService {
         }
         result.sort((a, b) -> (int) b.get("similarity") - (int) a.get("similarity"));
         return result.size() > 5 ? result.subList(0, 5) : result;
+    }
+
+    /** 全班查重报告：同一作业所有提交两两比对，返回疑似配对与相似度矩阵 */
+    public Map<String, Object> plagiarismReport(Long assignmentId) {
+        User user = AuthContext.currentUser();
+        if (assignmentId == null) {
+            throw new IllegalStateException("请选择作业");
+        }
+        if ("TEACHER".equals(user.getRole())) {
+            assignmentService.getById(assignmentId);
+        }
+        List<Submission> all = submissionMapper.selectAllForSimilarity(assignmentId, -1L);
+        List<Submission> valid = new ArrayList<>();
+        for (Submission s : all) {
+            if (s.getContent() != null && s.getContent().trim().length() >= 10) {
+                valid.add(s);
+            }
+        }
+        List<Map<String, Object>> pairs = new ArrayList<>();
+        List<Map<String, Object>> matrix = new ArrayList<>();
+        double reportThreshold = Math.min(similarityThreshold, 0.35);
+        for (int i = 0; i < valid.size(); i++) {
+            for (int j = i + 1; j < valid.size(); j++) {
+                Set<String> ta = tokenize(valid.get(i).getContent());
+                Set<String> tb = tokenize(valid.get(j).getContent());
+                int sim = (int) Math.round(jaccard(ta, tb) * 100);
+                Map<String, Object> cell = new HashMap<>();
+                cell.put("a", valid.get(i).getId());
+                cell.put("b", valid.get(j).getId());
+                cell.put("nameA", valid.get(i).getStudentName());
+                cell.put("nameB", valid.get(j).getStudentName());
+                cell.put("similarity", sim);
+                matrix.add(cell);
+                if (sim >= reportThreshold * 100) {
+                    Map<String, Object> pair = new HashMap<>(cell);
+                    pair.put("contentA", valid.get(i).getContent());
+                    pair.put("contentB", valid.get(j).getContent());
+                    pairs.add(pair);
+                }
+            }
+        }
+        pairs.sort((a, b) -> (int) b.get("similarity") - (int) a.get("similarity"));
+        Map<String, Object> result = new HashMap<>();
+        result.put("submissions", valid);
+        result.put("pairs", pairs);
+        result.put("matrix", matrix);
+        result.put("threshold", (int) (reportThreshold * 100));
+        logService.record("作业", "查询", "查看查重报告：作业 #" + assignmentId + "（比对 " + pairs.size() + " 对疑似）");
+        return result;
     }
 
     public List<Submission> exportRows(Long assignmentId, Long studentId, Long courseId, String status, String keyword) {

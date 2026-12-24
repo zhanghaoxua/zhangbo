@@ -15,6 +15,8 @@ public class Assignment {
     private LocalDateTime deadline;
     private BigDecimal maxScore;
     private Integer allowLate;
+    /** 迟交扣分（允许迟交时按固定分扣除） */
+    private BigDecimal latePenalty;
     private String requirement;
     private Long createBy;
     private Integer status;
@@ -42,6 +44,8 @@ public class Assignment {
     public void setMaxScore(BigDecimal maxScore) { this.maxScore = maxScore; }
     public Integer getAllowLate() { return allowLate; }
     public void setAllowLate(Integer allowLate) { this.allowLate = allowLate; }
+    public BigDecimal getLatePenalty() { return latePenalty; }
+    public void setLatePenalty(BigDecimal latePenalty) { this.latePenalty = latePenalty; }
     public String getRequirement() { return requirement; }
     public void setRequirement(String requirement) { this.requirement = requirement; }
     public Long getCreateBy() { return createBy; }

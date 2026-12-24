@@ -4,7 +4,7 @@
 
     <sql id="cols">s.id, s.assignment_id, a.title AS assignment_title, c.course_name,
         s.student_id, u.real_name AS student_name, u.student_no, u.class_name,
-        s.content, s.file_name, s.file_path, s.submit_time, s.status, s.score, s.feedback,
+        s.content, s.file_name, s.file_path, s.submit_time, s.is_late, s.status, s.score, s.feedback,
         s.graded_by, s.graded_time, s.resubmit_count</sql>
     <sql id="joins">JOIN hw_assignment a ON s.assignment_id = a.id
         JOIN hw_course c ON a.course_id = c.id
@@ -52,13 +52,13 @@
     </select>
 
     <insert id="insert" parameterType="Submission" useGeneratedKeys="true" keyProperty="id">
-        INSERT INTO hw_submission (assignment_id, student_id, content, file_name, file_path, submit_time, status)
-        VALUES (#{assignmentId}, #{studentId}, #{content}, #{fileName}, #{filePath}, NOW(), 'SUBMITTED')
+        INSERT INTO hw_submission (assignment_id, student_id, content, file_name, file_path, submit_time, is_late, status)
+        VALUES (#{assignmentId}, #{studentId}, #{content}, #{fileName}, #{filePath}, NOW(), IFNULL(#{isLate}, 0), 'SUBMITTED')
     </insert>
 
     <update id="updateResubmit" parameterType="Submission">
         UPDATE hw_submission SET content = #{content}, file_name = #{fileName}, file_path = #{filePath},
-            submit_time = NOW(), status = 'SUBMITTED', score = NULL, feedback = NULL,
+            submit_time = NOW(), is_late = IFNULL(#{isLate}, 0), status = 'SUBMITTED', score = NULL, feedback = NULL,
             graded_by = NULL, graded_time = NULL, resubmit_count = resubmit_count + 1
         WHERE id = #{id}
     </update>
@@ -85,5 +85,26 @@
         <if test="teacherId != null">AND c.teacher_id = #{teacherId}</if>
         GROUP BY u.id, u.real_name, u.student_no
         ORDER BY avgScore DESC
+    </select>
+
+    <sql id="reviewWhere">a.status = 1
+        <if test="assignmentId != null">AND s.assignment_id = #{assignmentId}</if>
+        <if test="keyword != null and keyword != ''">
+            AND (u.real_name LIKE CONCAT('%', #{keyword}, '%') OR a.title LIKE CONCAT('%', #{keyword}, '%'))
+        </if>
+    </sql>
+
+    <!-- 互评列表：所有已发布作业的提交，附带评论数；不按登录人过滤 -->
+    <select id="selectReviewList" resultType="Submission">
+        SELECT <include refid="cols"/>,
+               (SELECT COUNT(*) FROM hw_comment cm WHERE cm.submission_id = s.id) AS comment_count
+        FROM hw_submission s <include refid="joins"/>
+        WHERE <include refid="reviewWhere"/>
+        ORDER BY s.submit_time DESC, s.id DESC LIMIT #{offset}, #{pageSize}
+    </select>
+
+    <select id="countReviewList" resultType="long">
+        SELECT COUNT(*) FROM hw_submission s <include refid="joins"/>
+        WHERE <include refid="reviewWhere"/>
     </select>
 </mapper>

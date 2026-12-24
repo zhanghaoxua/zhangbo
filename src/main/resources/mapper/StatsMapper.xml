@@ -82,4 +82,61 @@
         <if test="teacherId != null">AND c.teacher_id = #{teacherId}</if>
         GROUP BY DATE_FORMAT(s.submit_time, '%m-%d') ORDER BY DATE_FORMAT(s.submit_time, '%m-%d')
     </select>
+
+    <!-- 待办1：待批改提交（教师按所授课程，管理员全部） -->
+    <select id="todoPendingGrading" resultType="map">
+        SELECT s.id AS submissionId, a.title AS assignmentTitle, c.course_name AS courseName,
+               u.real_name AS studentName, u.student_no AS studentNo, s.submit_time AS submitTime,
+               s.is_late AS isLate
+        FROM hw_submission s
+        JOIN hw_assignment a ON s.assignment_id = a.id
+        JOIN hw_course c ON a.course_id = c.id
+        JOIN hw_user u ON s.student_id = u.id
+        WHERE s.status = 'SUBMITTED'
+        <if test="role == 'TEACHER'">AND c.teacher_id = #{userId}</if>
+        ORDER BY s.submit_time ASC LIMIT 8
+    </select>
+
+    <!-- 待办2：学生未提交的已发布作业（含已截止但允许迟交的） -->
+    <select id="todoUnsubmitted" resultType="map">
+        SELECT a.id AS assignmentId, a.title AS assignmentTitle, c.course_name AS courseName,
+               a.deadline AS deadline, a.allow_late AS allowLate, a.late_penalty AS latePenalty,
+               (a.deadline &lt; NOW()) AS overdue
+        FROM hw_assignment a
+        JOIN hw_course c ON a.course_id = c.id
+        WHERE a.status = 1 AND c.status = 1
+          AND NOT EXISTS (SELECT 1 FROM hw_submission s
+                          WHERE s.assignment_id = a.id AND s.student_id = #{userId})
+          AND (a.deadline &gt;= NOW() OR a.allow_late = 1)
+        ORDER BY a.deadline ASC LIMIT 8
+    </select>
+
+    <!-- 待办3：学生被退回需重交 -->
+    <select id="todoReturned" resultType="map">
+        SELECT s.id AS submissionId, a.title AS assignmentTitle, c.course_name AS courseName,
+               s.feedback AS feedback, s.submit_time AS submitTime
+        FROM hw_submission s
+        JOIN hw_assignment a ON s.assignment_id = a.id
+        JOIN hw_course c ON a.course_id = c.id
+        WHERE s.student_id = #{userId} AND s.status = 'RETURNED'
+        ORDER BY s.submit_time DESC LIMIT 8
+    </select>
+
+    <!-- 待办4：7天内截止的已发布作业 -->
+    <select id="todoDeadlines" resultType="map">
+        SELECT a.id AS assignmentId, a.title AS assignmentTitle, c.course_name AS courseName,
+               a.deadline AS deadline, a.allow_late AS allowLate, a.late_penalty AS latePenalty,
+               (SELECT COUNT(*) FROM hw_submission s WHERE s.assignment_id = a.id) AS submittedCount,
+               (SELECT COUNT(*) FROM hw_user WHERE role = 'STUDENT' AND status = 1) AS studentCount
+        FROM hw_assignment a
+        JOIN hw_course c ON a.course_id = c.id
+        WHERE a.status = 1 AND c.status = 1
+          AND a.deadline &gt;= NOW() AND a.deadline &lt;= DATE_ADD(NOW(), INTERVAL 7 DAY)
+        <if test="role == 'TEACHER'">AND c.teacher_id = #{userId}</if>
+        <if test="role == 'STUDENT'">
+          AND NOT EXISTS (SELECT 1 FROM hw_submission s
+                          WHERE s.assignment_id = a.id AND s.student_id = #{userId})
+        </if>
+        ORDER BY a.deadline ASC LIMIT 8
+    </select>
 </mapper>

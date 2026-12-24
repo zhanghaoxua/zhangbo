@@ -1,7 +1,13 @@
 target/
 data/uploads/
+deploy/logs/
 *.log
+*.pid
 .idea/
 *.iml
 .vscode/
 .DS_Store
+.classpath
+.project
+# 本机开发辅助脚本（含个人工作区路径），不纳入提交包
+start-mysql-3308.vbs

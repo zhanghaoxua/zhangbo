@@ -24,6 +24,12 @@ public class StatsController {
         return Result.ok(statsService.overview());
     }
 
+    /** 待办工作台 */
+    @GetMapping("/todo")
+    public Result<Map<String, Object>> todo() {
+        return Result.ok(statsService.todo());
+    }
+
     @GetMapping("/charts")
     public Result<Map<String, Object>> charts(@RequestParam(required = false) Long courseId) {
         return Result.ok(statsService.charts(courseId));

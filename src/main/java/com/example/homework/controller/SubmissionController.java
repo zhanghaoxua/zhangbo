@@ -18,9 +18,12 @@ import java.util.*;
 @RequestMapping("/api/submissions")
 public class SubmissionController {
     private final SubmissionService submissionService;
+    private final com.example.homework.service.RubricService rubricService;
 
-    public SubmissionController(SubmissionService submissionService) {
+    public SubmissionController(SubmissionService submissionService,
+                                com.example.homework.service.RubricService rubricService) {
         this.submissionService = submissionService;
+        this.rubricService = rubricService;
     }
 
     @PostMapping(value = "/submit", consumes = "multipart/form-data")
@@ -43,15 +46,25 @@ public class SubmissionController {
 
     @GetMapping("/{id}")
     public Result<Submission> get(@PathVariable Long id) {
-        return Result.ok(submissionService.getById(id));
+        Submission submission = submissionService.getById(id);
+        submission.setRubricScores(rubricService.listScores(id));
+        return Result.ok(submission);
     }
 
     @PutMapping("/{id}/grade")
     public Result<Void> grade(@PathVariable Long id, @RequestBody Map<String, Object> body) {
         BigDecimal score = body.get("score") == null ? null : new BigDecimal(String.valueOf(body.get("score")));
+        @SuppressWarnings("unchecked")
+        List<Map<String, Object>> rubricScores = (List<Map<String, Object>>) body.get("rubricScores");
         submissionService.grade(id, score, String.valueOf(body.get("feedback") == null ? "" : body.get("feedback")),
-                String.valueOf(body.get("status")));
+                String.valueOf(body.get("status")), rubricScores);
         return Result.ok();
+    }
+
+    /** 特色功能：全班作业查重报告（两两比对相似度矩阵） */
+    @GetMapping("/plagiarism")
+    public Result<Map<String, Object>> plagiarism(@RequestParam Long assignmentId) {
+        return Result.ok(submissionService.plagiarismReport(assignmentId));
     }
 
     @DeleteMapping("/{id}")

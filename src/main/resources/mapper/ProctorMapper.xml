@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.homework.mapper.ProctorMapper">
+
+    <sql id="eventCols">
+        e.id AS eventId, e.submission_id AS submissionId, e.assignment_id AS assignmentId,
+        e.student_id AS studentId, e.event_type AS eventType, e.ip AS ip,
+        e.user_agent AS userAgent, e.device_id AS deviceId, e.create_time AS createTime,
+        u.real_name AS studentName, u.username AS studentNo, a.title AS assignmentTitle,
+        a.create_time AS publishTime, a.deadline AS deadline
+    </sql>
+
+    <select id="allEvents" resultType="map">
+        SELECT <include refid="eventCols"/>
+        FROM hw_submit_event e
+        JOIN hw_user u ON u.id = e.student_id
+        JOIN hw_assignment a ON a.id = e.assignment_id
+        <where>
+            <if test="courseId != null"> AND a.course_id = #{courseId} </if>
+            <if test="teacherId != null"> AND a.create_by = #{teacherId} </if>
+        </where>
+        ORDER BY e.create_time DESC
+    </select>
+
+    <select id="submissions" resultType="map">
+        SELECT s.id AS submissionId, s.assignment_id AS assignmentId, s.student_id AS studentId,
+               s.submit_time AS submitTime, s.resubmit_count AS resubmitCount, s.is_late AS isLate,
+               u.real_name AS studentName, u.username AS studentNo, a.title AS assignmentTitle,
+               a.create_time AS publishTime
+        FROM hw_submission s
+        JOIN hw_user u ON u.id = s.student_id
+        JOIN hw_assignment a ON a.id = s.assignment_id
+        <where>
+            <if test="courseId != null"> AND a.course_id = #{courseId} </if>
+            <if test="teacherId != null"> AND a.create_by = #{teacherId} </if>
+        </where>
+        ORDER BY s.submit_time DESC
+    </select>
+
+    <insert id="insertEvent">
+        INSERT INTO hw_submit_event (submission_id, assignment_id, student_id, event_type,
+                                     ip, user_agent, device_id, create_time)
+        VALUES (#{submissionId}, #{assignmentId}, #{studentId}, #{eventType},
+                #{ip}, #{userAgent}, #{deviceId}, NOW())
+    </insert>
+
+</mapper>

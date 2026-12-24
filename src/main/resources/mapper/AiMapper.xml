@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.homework.mapper.AiMapper">
+
+    <!-- 已批改提交：学情报告的能力画像与成绩趋势数据来源 -->
+    <select id="gradedByStudent" resultType="map">
+        SELECT s.id AS submissionId, s.assignment_id AS assignmentId, a.title AS assignmentTitle,
+               c.course_name AS courseName, a.max_score AS maxScore, s.score AS score,
+               s.is_late AS isLate, s.resubmit_count AS resubmitCount,
+               s.content AS content, LENGTH(IFNULL(s.content, '')) AS contentLength,
+               (s.file_path IS NOT NULL AND s.file_path &lt;&gt; '') AS hasFile,
+               s.submit_time AS submitTime, s.graded_time AS gradedTime
+        FROM hw_submission s
+        JOIN hw_assignment a ON s.assignment_id = a.id
+        JOIN hw_course c ON a.course_id = c.id
+        WHERE s.student_id = #{studentId} AND s.status = 'GRADED' AND s.score IS NOT NULL
+        ORDER BY s.graded_time ASC, s.id ASC
+    </select>
+
+    <!-- 全部提交：按时率与提交活跃度 -->
+    <select id="allByStudent" resultType="map">
+        SELECT s.id AS submissionId, s.is_late AS isLate, s.status AS status,
+               s.resubmit_count AS resubmitCount, s.submit_time AS submitTime
+        FROM hw_submission s
+        WHERE s.student_id = #{studentId}
+        ORDER BY s.submit_time ASC, s.id ASC
+    </select>
+
+    <!-- 同作业其他学生的正文：本地原创度评估（中文二元组 Jaccard） -->
+    <select id="peerContents" resultType="map">
+        SELECT s.id AS submissionId, u.real_name AS studentName, s.content AS content
+        FROM hw_submission s
+        JOIN hw_user u ON s.student_id = u.id
+        WHERE s.assignment_id = #{assignmentId} AND s.id &lt;&gt; #{excludeId}
+          AND s.content IS NOT NULL AND LENGTH(s.content) &gt;= 10
+    </select>
+
+    <!-- 班级共性：按评分项汇总平均得分率，找出普遍薄弱的能力维度 -->
+    <select id="rubricAverages" resultType="map">
+        SELECT i.item_name AS itemName,
+               ROUND(AVG(sc.score / i.max_score * 100), 1) AS avgRate,
+               COUNT(*) AS sampleCount
+        FROM hw_rubric_score sc
+        JOIN hw_rubric_item i ON sc.item_id = i.id
+        JOIN hw_submission s ON sc.submission_id = s.id
+        JOIN hw_assignment a ON s.assignment_id = a.id
+        JOIN hw_course c ON a.course_id = c.id
+        WHERE s.status = 'GRADED' AND i.max_score &gt; 0
+        <if test="teacherId != null">AND c.teacher_id = #{teacherId}</if>
+        <if test="courseId != null">AND a.course_id = #{courseId}</if>
+        GROUP BY i.id, i.item_name
+        ORDER BY avgRate ASC
+    </select>
+
+    <!-- 权限校验：教师只能查看本人课程下学生的学情 -->
+    <select id="countSharedSubmissions" resultType="int">
+        SELECT COUNT(*) FROM hw_submission s
+        JOIN hw_assignment a ON s.assignment_id = a.id
+        JOIN hw_course c ON a.course_id = c.id
+        WHERE s.student_id = #{studentId} AND c.teacher_id = #{teacherId}
+    </select>
+</mapper>

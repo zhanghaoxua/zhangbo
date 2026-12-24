@@ -26,6 +26,20 @@ public class StatsService {
         return statsMapper.overview(user.getId(), user.getRole());
     }
 
+    /** 待办工作台：按角色返回个性化待办事项 */
+    public Map<String, Object> todo() {
+        User user = AuthContext.currentUser();
+        String role = user.getRole();
+        Long userId = user.getId();
+        Map<String, Object> data = new HashMap<>();
+        data.put("role", role);
+        data.put("pendingGrading", statsMapper.todoPendingGrading(userId, role));
+        data.put("unsubmitted", statsMapper.todoUnsubmitted(userId));
+        data.put("returned", statsMapper.todoReturned(userId));
+        data.put("deadlines", statsMapper.todoDeadlines(userId, role));
+        return data;
+    }
+
     public Map<String, Object> charts(Long courseId) {
         User user = AuthContext.currentUser();
         Long teacherId = "TEACHER".equals(user.getRole()) ? user.getId() : null;

@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.homework.mapper.CommentMapper">
+
+    <sql id="cols">cm.id, cm.submission_id, cm.user_id, cm.parent_id, cm.content, cm.create_time,
+        u.username AS user_name, u.real_name, u.role</sql>
+
+    <select id="selectBySubmissionId" resultType="Comment">
+        SELECT <include refid="cols"/> FROM hw_comment cm
+        JOIN hw_user u ON cm.user_id = u.id
+        WHERE cm.submission_id = #{submissionId} ORDER BY cm.create_time ASC, cm.id ASC
+    </select>
+
+    <select id="selectById" resultType="Comment">
+        SELECT <include refid="cols"/> FROM hw_comment cm
+        JOIN hw_user u ON cm.user_id = u.id WHERE cm.id = #{id}
+    </select>
+
+    <insert id="insert" parameterType="Comment" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO hw_comment (submission_id, user_id, parent_id, content, create_time)
+        VALUES (#{submissionId}, #{userId}, #{parentId}, #{content}, NOW())
+    </insert>
+
+    <delete id="deleteById">
+        DELETE FROM hw_comment WHERE id = #{id}
+    </delete>
+
+    <select id="countBySubmissionId" resultType="int">
+        SELECT COUNT(*) FROM hw_comment WHERE submission_id = #{submissionId}
+    </select>
+</mapper>

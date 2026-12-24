@@ -3,6 +3,8 @@ package com.example.homework.entity;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.List;
+import java.util.Map;
 
 /** 作业提交与批改实体，对应 hw_submission 表 */
 public class Submission {
@@ -27,6 +29,12 @@ public class Submission {
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     private LocalDateTime gradedTime;
     private Integer resubmitCount;
+    /** 是否迟交：1是 0否 */
+    private Integer isLate;
+    /** 互评评论数（列表查询时带出，非表字段） */
+    private Integer commentCount;
+    /** 评分细则：逐项得分明细（非表字段） */
+    private List<Map<String, Object>> rubricScores;
 
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
@@ -64,4 +72,10 @@ public class Submission {
     public void setGradedTime(LocalDateTime gradedTime) { this.gradedTime = gradedTime; }
     public Integer getResubmitCount() { return resubmitCount; }
     public void setResubmitCount(Integer resubmitCount) { this.resubmitCount = resubmitCount; }
+    public Integer getIsLate() { return isLate; }
+    public void setIsLate(Integer isLate) { this.isLate = isLate; }
+    public Integer getCommentCount() { return commentCount; }
+    public void setCommentCount(Integer commentCount) { this.commentCount = commentCount; }
+    public List<Map<String, Object>> getRubricScores() { return rubricScores; }
+    public void setRubricScores(List<Map<String, Object>> rubricScores) { this.rubricScores = rubricScores; }
 }

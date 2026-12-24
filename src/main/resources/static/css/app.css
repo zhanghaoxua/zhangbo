@@ -62,4 +62,58 @@ a { text-decoration: none; }
 .toast-box { position: fixed; top: 18px; right: 18px; z-index: 9999; }
 .similarity-item { font-size: 12.5px; padding: 6px 9px; background: #fff7e9; border: 1px solid #ffe1b5;
     border-radius: 6px; margin-top: 6px; color: #8a5a17; }
+/* 作业评论互评 */
+.comment-item { padding: 8px 10px; margin-bottom: 8px; background: #fff; border: 1px solid var(--border);
+    border-radius: 8px; font-size: 13px; }
+.comment-content { margin-top: 5px; color: #39445c; white-space: pre-wrap; line-height: 1.6; }
+.comment-children { margin: 8px 0 0 22px; padding-left: 12px; border-left: 2px solid #e3e9f5; }
+.comment-children .comment-item { background: #f8faff; }
+.btn-link { font-size: 12px; text-decoration: none; }
+/* 增强版：待办、评分细则、查重 */
+.todo-list { list-style: none; padding: 0; margin: 0; }
+.todo-list li { padding: 6px 0; border-bottom: 1px dashed #e6ebf3; font-size: 13px; }
+.todo-list li:last-child { border-bottom: none; }
+.todo-list a { color: #2f4a8a; text-decoration: none; font-weight: 500; }
+.todo-list a:hover { text-decoration: underline; }
+.panel-foot { padding: 8px 16px; border-top: 1px solid #eef1f6; text-align: right; }
+.panel-foot a { color: #3b6ef6; text-decoration: none; }
+.rubric-box { background: #f7f9fc; border-radius: 8px; padding: 12px; }
+.rubric-row { margin-bottom: 8px; }
 @media (max-width: 900px) { .sidebar { width: 190px; flex-basis: 190px; } .content { padding: 16px; } }
+/* AI 工作台助手 */
+.agent-chat { display: flex; flex-direction: column; height: 460px; }
+.agent-msg-list { flex: 1; overflow-y: auto; padding: 14px 16px; background: #f7f9fc; border-radius: 8px; }
+.agent-msg { display: flex; gap: 10px; margin-bottom: 14px; }
+.agent-msg.user { flex-direction: row-reverse; }
+.agent-avatar { width: 30px; height: 30px; flex: 0 0 30px; border-radius: 50%; display: flex; align-items: center;
+    justify-content: center; font-size: 14px; background: #3b6ef6; color: #fff; }
+.agent-msg.user .agent-avatar { background: #8492a8; }
+.agent-bubble { max-width: 82%; padding: 9px 13px; border-radius: 10px; background: #fff; border: 1px solid #e7ecf5;
+    font-size: 13px; line-height: 1.7; color: #39445c; white-space: pre-wrap; }
+.agent-msg.user .agent-bubble { background: #3b6ef6; color: #fff; border-color: #3b6ef6; }
+.agent-meta { font-size: 11px; color: #9aa4b6; margin-top: 5px; }
+.agent-cards { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 9px; }
+.agent-card { display: flex; align-items: center; gap: 7px; padding: 7px 11px; background: #fff; border: 1px solid #d9e3fb;
+    border-radius: 7px; font-size: 12.5px; color: #2f4a8a; cursor: pointer; text-decoration: none; }
+.agent-card:hover { background: #eef3ff; border-color: #3b6ef6; }
+.agent-card b { font-weight: 500; }
+.agent-card span { color: #8b96ab; }
+.agent-quick { display: flex; flex-wrap: wrap; gap: 6px; padding: 10px 0 2px; }
+.agent-quick button { font-size: 12px; padding: 4px 10px; border-radius: 14px; border: 1px solid #d9e3fb;
+    background: #fff; color: #3b6ef6; cursor: pointer; }
+.agent-quick button:hover { background: #eef3ff; }
+.agent-input-row { display: flex; gap: 8px; margin-top: 10px; }
+.agent-input-row input { flex: 1; font-size: 13px; padding: 8px 12px; border: 1px solid #d9e0ec; border-radius: 7px; outline: none; }
+.agent-input-row input:focus { border-color: #3b6ef6; }
+.agent-typing { color: #9aa4b6; font-size: 12.5px; font-style: italic; }
+.agent-action { max-width: 470px; margin-top: 9px; border: 1px solid #d9e3fb; border-radius: 10px; background: #fff; overflow: hidden; }
+.agent-action-head { display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    padding: 9px 12px; background: #eef3ff; border-bottom: 1px solid #d9e3fb; font-size: 13px; }
+.agent-action-flag { flex: 0 0 auto; font-size: 11px; color: #b26a00; background: #fff3d6; padding: 2px 8px; border-radius: 10px; }
+.agent-action-body { padding: 10px 12px; font-size: 12.5px; color: #39445a; line-height: 1.6; }
+.agent-diff { display: flex; flex-direction: column; gap: 3px; margin-top: 8px; padding: 7px 9px;
+    background: #f7f9fc; border-radius: 6px; font-size: 12px; color: #5b6780; }
+.agent-action-note { margin-top: 8px; font-size: 11px; color: #9aa4b6; }
+.agent-action-foot { display: flex; gap: 8px; padding: 0 12px 11px; }
+.agent-action-done .agent-action-flag { color: #137a5a; background: #e3f6ee; }
+.agent-action-cancel .agent-action-flag { color: #6b7688; background: #eef1f5; }

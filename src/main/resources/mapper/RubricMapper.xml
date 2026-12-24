@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.homework.mapper.RubricMapper">
+
+    <select id="selectItems" resultType="RubricItem">
+        SELECT id, assignment_id, item_name, max_score, sort_no
+        FROM hw_rubric_item WHERE assignment_id = #{assignmentId} ORDER BY sort_no, id
+    </select>
+
+    <delete id="deleteScoresByAssignment">
+        DELETE FROM hw_rubric_score WHERE submission_id IN
+        (SELECT id FROM hw_submission WHERE assignment_id = #{assignmentId})
+    </delete>
+
+    <delete id="deleteItems">
+        DELETE FROM hw_rubric_item WHERE assignment_id = #{assignmentId}
+    </delete>
+
+    <insert id="insertItem" parameterType="RubricItem" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO hw_rubric_item (assignment_id, item_name, max_score, sort_no)
+        VALUES (#{assignmentId}, #{itemName}, #{maxScore}, IFNULL(#{sortNo}, 0))
+    </insert>
+
+    <delete id="deleteScores">
+        DELETE FROM hw_rubric_score WHERE submission_id = #{submissionId}
+    </delete>
+
+    <insert id="insertScore">
+        INSERT INTO hw_rubric_score (submission_id, item_id, score)
+        VALUES (#{submissionId}, #{itemId}, #{score})
+        ON DUPLICATE KEY UPDATE score = VALUES(score)
+    </insert>
+
+    <select id="selectScores" resultType="map">
+        SELECT r.id AS itemId, r.item_name AS itemName, r.max_score AS maxScore,
+               IFNULL(s.score, 0) AS score
+        FROM hw_rubric_item r
+        LEFT JOIN hw_rubric_score s ON s.item_id = r.id AND s.submission_id = #{submissionId}
+        WHERE r.assignment_id = (SELECT assignment_id FROM hw_submission WHERE id = #{submissionId})
+        ORDER BY r.sort_no, r.id
+    </select>
+
+    <select id="sumItemMax" resultType="java.math.BigDecimal">
+        SELECT IFNULL(SUM(max_score), 0) FROM hw_rubric_item WHERE assignment_id = #{assignmentId}
+    </select>
+</mapper>

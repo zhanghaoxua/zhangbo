@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.homework.mapper.AgentActionMapper">
+
+    <select id="assignmentsForAction" resultType="java.util.LinkedHashMap">
+        SELECT a.id, a.title, a.course_id AS courseId, c.course_name AS courseName,
+               DATE_FORMAT(a.deadline, '%Y-%m-%d %H:%i') AS deadline,
+               a.allow_late AS allowLate, a.late_penalty AS latePenalty,
+               a.max_score AS maxScore, a.status, a.create_by AS createBy,
+               (SELECT COUNT(*) FROM hw_submission s WHERE s.assignment_id = a.id) AS submittedCount
+        FROM hw_assignment a JOIN hw_course c ON a.course_id = c.id
+        WHERE 1 = 1
+        <if test="teacherId != null"> AND a.create_by = #{teacherId} </if>
+        ORDER BY a.id
+    </select>
+
+    <insert id="insertAction" parameterType="java.util.Map" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO hw_agent_action
+            (user_id, username, role, tool, params, question, summary,
+             before_value, after_value, status, result_detail, source)
+        VALUES
+            (#{userId}, #{username}, #{role}, #{tool}, #{params}, #{question}, #{summary},
+             #{beforeValue}, #{afterValue}, 'PENDING', NULL, #{source})
+    </insert>
+
+    <select id="selectAction" resultType="java.util.LinkedHashMap">
+        SELECT id, user_id AS userId, username, role, tool, params, question, summary,
+               before_value AS beforeValue, after_value AS afterValue, status,
+               result_detail AS resultDetail, source,
+               create_time AS createTime, execute_time AS executeTime
+        FROM hw_agent_action WHERE id = #{id}
+    </select>
+
+    <update id="updateAction">
+        UPDATE hw_agent_action
+        SET status = #{status}, result_detail = #{resultDetail}, execute_time = NOW()
+        WHERE id = #{id} AND status = #{fromStatus}
+    </update>
+
+    <select id="recentActions" resultType="java.util.LinkedHashMap">
+        SELECT id, username, role, tool, question, summary, status,
+               result_detail AS resultDetail, source,
+               DATE_FORMAT(create_time, '%Y-%m-%d %H:%i') AS createTime,
+               DATE_FORMAT(execute_time, '%Y-%m-%d %H:%i') AS executeTime
+        FROM hw_agent_action
+        WHERE 1 = 1
+        <if test="userId != null"> AND user_id = #{userId} </if>
+        ORDER BY id DESC LIMIT #{limit}
+    </select>
+
+</mapper>

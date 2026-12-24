@@ -3,7 +3,7 @@
 <mapper namespace="com.example.homework.mapper.AssignmentMapper">
 
     <sql id="cols">a.id, a.course_id, c.course_name, a.title, a.description, a.deadline, a.max_score,
-        a.allow_late, a.requirement, a.create_by, a.status, a.create_time, a.update_time,
+        a.allow_late, a.late_penalty, a.requirement, a.create_by, a.status, a.create_time, a.update_time,
         (SELECT COUNT(*) FROM hw_submission s WHERE s.assignment_id = a.id) AS submitted_count</sql>
     <sql id="joins">JOIN hw_course c ON a.course_id = c.id</sql>
     <sql id="filter">
@@ -37,15 +37,16 @@
     </select>
 
     <insert id="insert" parameterType="Assignment" useGeneratedKeys="true" keyProperty="id">
-        INSERT INTO hw_assignment (course_id, title, description, deadline, max_score, allow_late, requirement,
+        INSERT INTO hw_assignment (course_id, title, description, deadline, max_score, allow_late, late_penalty, requirement,
                                    create_by, status)
         VALUES (#{courseId}, #{title}, #{description}, #{deadline}, IFNULL(#{maxScore}, 100),
-                IFNULL(#{allowLate}, 0), #{requirement}, #{createBy}, IFNULL(#{status}, 1))
+                IFNULL(#{allowLate}, 0), IFNULL(#{latePenalty}, 0), #{requirement}, #{createBy}, IFNULL(#{status}, 1))
     </insert>
 
     <update id="update" parameterType="Assignment">
         UPDATE hw_assignment SET course_id = #{courseId}, title = #{title}, description = #{description},
             deadline = #{deadline}, max_score = #{maxScore}, allow_late = #{allowLate},
+            late_penalty = IFNULL(#{latePenalty}, 0),
             requirement = #{requirement}, status = #{status} WHERE id = #{id}
     </update>
 
