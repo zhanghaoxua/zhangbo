@@ -1,0 +1,112 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1240" height="780" viewBox="0 0 1240 780">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#2B6CB0"/>
+    </marker>
+    <marker id="arrowDash" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#805AD5"/>
+    </marker>
+  </defs>
+  <rect width="1240" height="780" fill="#FFFFFF"/>
+  <rect x="0" y="0" width="1240" height="62" fill="#1E3A5F"/>
+  <text x="620" y="40" text-anchor="middle" font-family="Microsoft YaHei" font-size="24" font-weight="bold" fill="#FFFFFF">高校学生课程作业提交批改系统 — 技术架构图</text>
+
+  <!-- 表示层 -->
+  <rect x="40" y="84" width="890" height="124" rx="8" fill="#EBF4FF" stroke="#2B6CB0" stroke-width="2"/>
+  <rect x="40" y="84" width="890" height="28" rx="8" fill="#2B6CB0"/>
+  <text x="56" y="104" font-family="Microsoft YaHei" font-size="14" font-weight="bold" fill="#FFFFFF">表示层（Browser）：login.html / app.html 单页式角色化界面</text>
+  <rect x="58" y="124" width="270" height="70" rx="6" fill="#FFFFFF" stroke="#90CDF4"/>
+  <text x="193" y="152" text-anchor="middle" font-family="Microsoft YaHei" font-size="14" font-weight="bold" fill="#1A365D">页面渲染与表单校验</text>
+  <text x="193" y="176" text-anchor="middle" font-family="Microsoft YaHei" font-size="12" fill="#4A5568">Bootstrap 5 + jQuery</text>
+  <rect x="348" y="124" width="270" height="70" rx="6" fill="#FFFFFF" stroke="#90CDF4"/>
+  <text x="483" y="152" text-anchor="middle" font-family="Microsoft YaHei" font-size="14" font-weight="bold" fill="#1A365D">统一请求封装</text>
+  <text x="483" y="176" text-anchor="middle" font-family="Microsoft YaHei" font-size="12" fill="#4A5568">api.js · fetch · Session 携带</text>
+  <rect x="638" y="124" width="274" height="70" rx="6" fill="#FFFFFF" stroke="#90CDF4"/>
+  <text x="775" y="152" text-anchor="middle" font-family="Microsoft YaHei" font-size="14" font-weight="bold" fill="#1A365D">ECharts 数据可视化</text>
+  <text x="775" y="176" text-anchor="middle" font-family="Microsoft YaHei" font-size="12" fill="#4A5568">成绩统计 / 学情雷达 / 风控分布</text>
+
+  <line x1="485" y1="208" x2="485" y2="244" stroke="#2B6CB0" stroke-width="2" marker-end="url(#arrow)"/>
+  <rect x="352" y="214" width="266" height="22" rx="4" fill="#FFFFFF"/>
+  <text x="485" y="230" text-anchor="middle" font-family="Microsoft YaHei" font-size="12" fill="#2B6CB0">HTTP / JSON / Multipart</text>
+
+  <!-- 应用层 -->
+  <rect x="40" y="246" width="890" height="336" rx="8" fill="#F7FAFC" stroke="#2C7A7B" stroke-width="2"/>
+  <rect x="40" y="246" width="890" height="28" rx="8" fill="#2C7A7B"/>
+  <text x="56" y="266" font-family="Microsoft YaHei" font-size="14" font-weight="bold" fill="#FFFFFF">应用层：Spring Boot 2.4.2（内嵌 Tomcat，默认端口 9092，MVC 分层架构）</text>
+
+  <rect x="58" y="286" width="356" height="48" rx="6" fill="#E6FFFA" stroke="#319795"/>
+  <text x="236" y="307" text-anchor="middle" font-family="Microsoft YaHei" font-size="14" font-weight="bold" fill="#234E52">AuthInterceptor 会话 / 角色拦截</text>
+  <text x="236" y="326" text-anchor="middle" font-family="Microsoft YaHei" font-size="11" fill="#4A5568">未登录 API 返回 401 · 页面跳转登录页</text>
+  <line x1="414" y1="310" x2="452" y2="310" stroke="#2B6CB0" stroke-width="2" marker-end="url(#arrow)"/>
+  <rect x="454" y="286" width="460" height="48" rx="6" fill="#E6FFFA" stroke="#319795"/>
+  <text x="684" y="307" text-anchor="middle" font-family="Microsoft YaHei" font-size="14" font-weight="bold" fill="#234E52">Controller 层（15 个 REST 控制器）</text>
+  <text x="684" y="326" text-anchor="middle" font-family="Microsoft YaHei" font-size="11" fill="#4A5568">Auth / User / Course / Assignment / Submission / Ai / Agent / Proctor ...</text>
+
+  <line x1="684" y1="334" x2="684" y2="354" stroke="#2B6CB0" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <rect x="58" y="356" width="420" height="68" rx="6" fill="#FFFFFF" stroke="#90CDF4"/>
+  <text x="74" y="378" font-family="Microsoft YaHei" font-size="13" font-weight="bold" fill="#1A365D">核心业务服务</text>
+  <text x="74" y="399" font-family="Microsoft YaHei" font-size="11" fill="#4A5568">课程 / 作业 / 提交 / 批改与退回重交</text>
+  <text x="74" y="416" font-family="Microsoft YaHei" font-size="11" fill="#4A5568">全班相似度查重 · 成绩统计 · CSV 导入导出</text>
+
+  <rect x="492" y="356" width="422" height="68" rx="6" fill="#FFFFFF" stroke="#90CDF4"/>
+  <text x="508" y="378" font-family="Microsoft YaHei" font-size="13" font-weight="bold" fill="#1A365D">教学互动与评价服务</text>
+  <text x="508" y="399" font-family="Microsoft YaHei" font-size="11" fill="#4A5568">评分细则 Rubric · 截止时间与迟交扣分</text>
+  <text x="508" y="416" font-family="Microsoft YaHei" font-size="11" fill="#4A5568">待办工作台 · 作业互评评论树</text>
+
+  <rect x="58" y="434" width="420" height="68" rx="6" fill="#FFFAF0" stroke="#F6AD55"/>
+  <text x="74" y="456" font-family="Microsoft YaHei" font-size="13" font-weight="bold" fill="#7B341E">安全、审计与文件服务</text>
+  <text x="74" y="477" font-family="Microsoft YaHei" font-size="11" fill="#4A5568">MD5 加盐 · 操作日志 · 提交行为埋点</text>
+  <text x="74" y="494" font-family="Microsoft YaHei" font-size="11" fill="#4A5568">智能监考风控 · 附件本地化存储</text>
+
+  <rect x="492" y="434" width="422" height="68" rx="6" fill="#FAF5FF" stroke="#B794F4"/>
+  <text x="508" y="456" font-family="Microsoft YaHei" font-size="13" font-weight="bold" fill="#44337A">AI 与智能体服务（创新点）</text>
+  <text x="508" y="477" font-family="Microsoft YaHei" font-size="11" fill="#4A5568">AI 助教双引擎 · 对话式 Agent 编排</text>
+  <text x="508" y="494" font-family="Microsoft YaHei" font-size="11" fill="#4A5568">可执行 Agent：白名单 + 三重校验 + 预演确认</text>
+
+  <rect x="58" y="516" width="856" height="52" rx="6" fill="#EDF2F7" stroke="#A0AEC0"/>
+  <text x="486" y="538" text-anchor="middle" font-family="Microsoft YaHei" font-size="14" font-weight="bold" fill="#2D3748">Mapper 接口 + MyBatis XML（参数映射 / 分页 / 统计 / 关联查询）</text>
+  <text x="486" y="558" text-anchor="middle" font-family="Microsoft YaHei" font-size="11" fill="#4A5568">全局异常处理 · 统一 Result / PageResult 响应封装 · 前后端数据校验</text>
+
+  <line x1="485" y1="582" x2="485" y2="618" stroke="#2B6CB0" stroke-width="2" marker-end="url(#arrow)"/>
+  <rect x="378" y="588" width="214" height="22" rx="4" fill="#FFFFFF"/>
+  <text x="485" y="604" text-anchor="middle" font-family="Microsoft YaHei" font-size="12" fill="#2B6CB0">JDBC / MySQL Connector</text>
+
+  <!-- 数据层 -->
+  <rect x="40" y="620" width="890" height="124" rx="8" fill="#EBF4FF" stroke="#2B6CB0" stroke-width="2"/>
+  <rect x="40" y="620" width="890" height="28" rx="8" fill="#2B6CB0"/>
+  <text x="56" y="640" font-family="Microsoft YaHei" font-size="14" font-weight="bold" fill="#FFFFFF">数据层：MySQL 8.0 · course_homework_enhanced（10 张表，utf8mb4）</text>
+  <rect x="58" y="660" width="558" height="70" rx="6" fill="#FFFFFF" stroke="#90CDF4"/>
+  <text x="337" y="683" text-anchor="middle" font-family="Microsoft YaHei" font-size="13" font-weight="bold" fill="#1A365D">用户 / 课程 / 作业 / 提交 / 评分细则 / 细则打分</text>
+  <text x="337" y="707" text-anchor="middle" font-family="Microsoft YaHei" font-size="12" fill="#4A5568">评论互评 / 操作日志 / 提交行为埋点 / Agent 动作审计</text>
+  <rect x="632" y="660" width="282" height="70" rx="6" fill="#FFFFFF" stroke="#90CDF4"/>
+  <text x="773" y="683" text-anchor="middle" font-family="Microsoft YaHei" font-size="13" font-weight="bold" fill="#1A365D">本地文件目录</text>
+  <text x="773" y="707" text-anchor="middle" font-family="Microsoft YaHei" font-size="11" fill="#4A5568">data/uploads/yyyy-MM-dd/（作业附件）</text>
+
+  <!-- 右侧外部依赖 -->
+  <polyline points="914,468 942,468 942,350 960,350" fill="none" stroke="#805AD5" stroke-width="2" stroke-dasharray="6,4" marker-end="url(#arrowDash)"/>
+  <rect x="962" y="286" width="238" height="130" rx="8" fill="#FAF5FF" stroke="#805AD5" stroke-width="2"/>
+  <text x="1081" y="312" text-anchor="middle" font-family="Microsoft YaHei" font-size="13" font-weight="bold" fill="#44337A">可插拔大模型 API</text>
+  <text x="1081" y="336" text-anchor="middle" font-family="Microsoft YaHei" font-size="11" fill="#4A5568">OpenAI 兼容接口（可选）</text>
+  <text x="1081" y="358" text-anchor="middle" font-family="Microsoft YaHei" font-size="11" fill="#4A5568">通过 AI_API_KEY / AI_BASE_URL</text>
+  <text x="1081" y="380" text-anchor="middle" font-family="Microsoft YaHei" font-size="11" fill="#4A5568">等环境变量配置</text>
+  <text x="1081" y="402" text-anchor="middle" font-family="Microsoft YaHei" font-size="11" font-weight="bold" fill="#805AD5">未配置或超时自动降级本地规则引擎</text>
+
+  <rect x="962" y="440" width="238" height="160" rx="8" fill="#FFFAF0" stroke="#DD6B20" stroke-width="2"/>
+  <text x="1081" y="466" text-anchor="middle" font-family="Microsoft YaHei" font-size="13" font-weight="bold" fill="#7B341E">可迁移性与部署</text>
+  <text x="1081" y="492" text-anchor="middle" font-family="Microsoft YaHei" font-size="11" fill="#4A5568">sql/init.sql 一键建库与演示数据</text>
+  <text x="1081" y="514" text-anchor="middle" font-family="Microsoft YaHei" font-size="11" fill="#4A5568">环境变量覆盖端口与数据库账号</text>
+  <text x="1081" y="536" text-anchor="middle" font-family="Microsoft YaHei" font-size="11" fill="#4A5568">前端依赖本地化，无需外网 CDN</text>
+  <text x="1081" y="558" text-anchor="middle" font-family="Microsoft YaHei" font-size="11" fill="#4A5568">离线即可演示全部核心功能</text>
+  <text x="1081" y="582" text-anchor="middle" font-family="Microsoft YaHei" font-size="11" fill="#4A5568">部署指南见 docs/现场部署操作指南.md</text>
+
+  <rect x="962" y="620" width="238" height="124" rx="8" fill="#F7FAFC" stroke="#A0AEC0" stroke-width="1.5"/>
+  <text x="1081" y="646" text-anchor="middle" font-family="Microsoft YaHei" font-size="13" font-weight="bold" fill="#2D3748">图例</text>
+  <line x1="986" y1="670" x2="1040" y2="670" stroke="#2B6CB0" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="1050" y="674" font-family="Microsoft YaHei" font-size="11" fill="#4A5568">同步调用 / 数据流</text>
+  <line x1="986" y1="700" x2="1040" y2="700" stroke="#805AD5" stroke-width="2" stroke-dasharray="6,4" marker-end="url(#arrowDash)"/>
+  <text x="1050" y="704" font-family="Microsoft YaHei" font-size="11" fill="#4A5568">可选外部依赖</text>
+  <text x="986" y="730" font-family="Microsoft YaHei" font-size="11" fill="#718096">角色：ADMIN / TEACHER / STUDENT</text>
+
+  <text x="620" y="770" text-anchor="middle" font-family="Microsoft YaHei" font-size="11" fill="#718096">图 3-1　系统技术架构图（分层架构 + 可插拔 AI 能力）</text>
+</svg>

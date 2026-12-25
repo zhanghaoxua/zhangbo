@@ -1,0 +1,178 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1240" height="960" viewBox="0 0 1240 960">
+  <defs>
+    <marker id="fk" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#2B6CB0"/>
+    </marker>
+    <marker id="lg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#805AD5"/>
+    </marker>
+  </defs>
+  <rect width="1240" height="960" fill="#FFFFFF"/>
+  <rect x="0" y="0" width="1240" height="62" fill="#1E3A5F"/>
+  <text x="620" y="40" text-anchor="middle" font-family="Microsoft YaHei" font-size="24" font-weight="bold" fill="#FFFFFF">高校学生课程作业提交批改系统 — 数据库 ER 图（10 张表）</text>
+
+  <!-- 实体宏：行1 -->
+  <g font-family="Microsoft YaHei">
+    <!-- A hw_user -->
+    <rect x="40" y="100" width="230" height="132" rx="6" fill="#FFFFFF" stroke="#2B6CB0" stroke-width="1.8"/>
+    <rect x="40" y="100" width="230" height="28" rx="6" fill="#2B6CB0"/>
+    <text x="155" y="120" text-anchor="middle" font-size="13" font-weight="bold" fill="#FFFFFF">hw_user 用户表</text>
+    <text x="54" y="146" font-size="11" fill="#2D3748">PK  id  BIGINT</text>
+    <text x="54" y="165" font-size="11" fill="#4A5568">username  VARCHAR(50)</text>
+    <text x="54" y="184" font-size="11" fill="#4A5568">real_name  VARCHAR(50)</text>
+    <text x="54" y="203" font-size="11" fill="#4A5568">role  ADMIN/TEACHER/STUDENT</text>
+    <text x="54" y="222" font-size="11" fill="#4A5568">student_no, class_name, password</text>
+
+    <!-- B hw_course -->
+    <rect x="350" y="100" width="230" height="132" rx="6" fill="#FFFFFF" stroke="#2B6CB0" stroke-width="1.8"/>
+    <rect x="350" y="100" width="230" height="28" rx="6" fill="#2B6CB0"/>
+    <text x="465" y="120" text-anchor="middle" font-size="13" font-weight="bold" fill="#FFFFFF">hw_course 课程表</text>
+    <text x="364" y="146" font-size="11" fill="#2D3748">PK  id  BIGINT</text>
+    <text x="364" y="165" font-size="11" fill="#4A5568">name  VARCHAR(100)</text>
+    <text x="364" y="184" font-size="11" fill="#4A5568">term  VARCHAR(50)</text>
+    <text x="364" y="203" font-size="11" font-weight="bold" fill="#C05621">FK  teacher_id  BIGINT</text>
+    <text x="364" y="222" font-size="11" fill="#4A5568">description, create_time</text>
+
+    <!-- C hw_assignment -->
+    <rect x="660" y="100" width="230" height="132" rx="6" fill="#FFFFFF" stroke="#2B6CB0" stroke-width="1.8"/>
+    <rect x="660" y="100" width="230" height="28" rx="6" fill="#2B6CB0"/>
+    <text x="775" y="120" text-anchor="middle" font-size="13" font-weight="bold" fill="#FFFFFF">hw_assignment 作业表</text>
+    <text x="674" y="146" font-size="11" fill="#2D3748">PK  id  BIGINT</text>
+    <text x="674" y="165" font-size="11" font-weight="bold" fill="#C05621">FK  course_id  BIGINT</text>
+    <text x="674" y="184" font-size="11" fill="#4A5568">title  VARCHAR(150)</text>
+    <text x="674" y="203" font-size="11" fill="#4A5568">due_time  DATETIME</text>
+    <text x="674" y="222" font-size="11" fill="#4A5568">allow_late, late_deduct, ...</text>
+
+    <!-- D hw_rubric_item -->
+    <rect x="970" y="100" width="230" height="132" rx="6" fill="#FFFFFF" stroke="#2B6CB0" stroke-width="1.8"/>
+    <rect x="970" y="100" width="230" height="28" rx="6" fill="#2B6CB0"/>
+    <text x="1085" y="120" text-anchor="middle" font-size="13" font-weight="bold" fill="#FFFFFF">hw_rubric_item 评分细则项</text>
+    <text x="984" y="146" font-size="11" fill="#2D3748">PK  id  BIGINT</text>
+    <text x="984" y="165" font-size="11" font-weight="bold" fill="#C05621">FK  assignment_id  BIGINT</text>
+    <text x="984" y="184" font-size="11" fill="#4A5568">criterion  VARCHAR(120)</text>
+    <text x="984" y="203" font-size="11" fill="#4A5568">max_score  INT</text>
+    <text x="984" y="222" font-size="11" fill="#4A5568">sort_no, description</text>
+
+    <!-- E hw_submission -->
+    <rect x="350" y="310" width="230" height="132" rx="6" fill="#EBF4FF" stroke="#2B6CB0" stroke-width="2.2"/>
+    <rect x="350" y="310" width="230" height="28" rx="6" fill="#2B6CB0"/>
+    <text x="465" y="330" text-anchor="middle" font-size="13" font-weight="bold" fill="#FFFFFF">hw_submission 提交批改表</text>
+    <text x="364" y="356" font-size="11" fill="#2D3748">PK  id  BIGINT</text>
+    <text x="364" y="375" font-size="11" font-weight="bold" fill="#C05621">FK  assignment_id, student_id</text>
+    <text x="364" y="394" font-size="11" fill="#4A5568">status  SUBMITTED/GRADED/RETURNED</text>
+    <text x="364" y="413" font-size="11" fill="#4A5568">score, is_late, resubmit_count</text>
+    <text x="364" y="432" font-size="11" fill="#4A5568">content, attachment_path, comment</text>
+
+    <!-- H hw_submit_event -->
+    <rect x="40" y="520" width="230" height="132" rx="6" fill="#FFF5F5" stroke="#E53E3E" stroke-width="1.8"/>
+    <rect x="40" y="520" width="230" height="28" rx="6" fill="#C53030"/>
+    <text x="155" y="540" text-anchor="middle" font-size="13" font-weight="bold" fill="#FFFFFF">hw_submit_event 行为埋点</text>
+    <text x="54" y="566" font-size="11" fill="#2D3748">PK  id  BIGINT</text>
+    <text x="54" y="585" font-size="11" fill="#4A5568">submission_id  BIGINT</text>
+    <text x="54" y="604" font-size="11" fill="#4A5568">assignment_id, student_id</text>
+    <text x="54" y="623" font-size="11" fill="#4A5568">event_type  SUBMIT/RESUBMIT</text>
+    <text x="54" y="642" font-size="11" fill="#4A5568">device_id, ip, user_agent</text>
+
+    <!-- G hw_comment -->
+    <rect x="350" y="520" width="230" height="132" rx="6" fill="#FFFFFF" stroke="#2B6CB0" stroke-width="1.8"/>
+    <rect x="350" y="520" width="230" height="28" rx="6" fill="#2B6CB0"/>
+    <text x="465" y="540" text-anchor="middle" font-size="13" font-weight="bold" fill="#FFFFFF">hw_comment 评论互评表</text>
+    <text x="364" y="566" font-size="11" fill="#2D3748">PK  id  BIGINT</text>
+    <text x="364" y="585" font-size="11" font-weight="bold" fill="#C05621">FK  submission_id  BIGINT</text>
+    <text x="364" y="604" font-size="11" fill="#4A5568">user_id  BIGINT（评论人）</text>
+    <text x="364" y="623" font-size="11" fill="#4A5568">parent_id  BIGINT（回复树）</text>
+    <text x="364" y="642" font-size="11" fill="#4A5568">content, create_time</text>
+
+    <!-- F hw_rubric_score -->
+    <rect x="660" y="520" width="230" height="132" rx="6" fill="#FFFFFF" stroke="#2B6CB0" stroke-width="1.8"/>
+    <rect x="660" y="520" width="230" height="28" rx="6" fill="#2B6CB0"/>
+    <text x="775" y="540" text-anchor="middle" font-size="13" font-weight="bold" fill="#FFFFFF">hw_rubric_score 细则打分</text>
+    <text x="674" y="566" font-size="11" fill="#2D3748">PK  id  BIGINT</text>
+    <text x="674" y="585" font-size="11" font-weight="bold" fill="#C05621">FK  submission_id  BIGINT</text>
+    <text x="674" y="604" font-size="11" font-weight="bold" fill="#C05621">FK  item_id  BIGINT</text>
+    <text x="674" y="623" font-size="11" fill="#4A5568">score  INT</text>
+    <text x="674" y="642" font-size="11" fill="#4A5568">comment  VARCHAR(300)</text>
+
+    <!-- I hw_operation_log -->
+    <rect x="40" y="720" width="230" height="132" rx="6" fill="#F7FAFC" stroke="#805AD5" stroke-width="1.8"/>
+    <rect x="40" y="720" width="230" height="28" rx="6" fill="#805AD5"/>
+    <text x="155" y="740" text-anchor="middle" font-size="13" font-weight="bold" fill="#FFFFFF">hw_operation_log 操作日志</text>
+    <text x="54" y="766" font-size="11" fill="#2D3748">PK  id  BIGINT</text>
+    <text x="54" y="785" font-size="11" fill="#4A5568">user_id  BIGINT（可空）</text>
+    <text x="54" y="804" font-size="11" fill="#4A5568">username  VARCHAR(50)</text>
+    <text x="54" y="823" font-size="11" fill="#4A5568">module, operation, detail</text>
+    <text x="54" y="842" font-size="11" fill="#4A5568">ip, create_time</text>
+
+    <!-- J hw_agent_action -->
+    <rect x="350" y="720" width="230" height="132" rx="6" fill="#FAF5FF" stroke="#805AD5" stroke-width="1.8"/>
+    <rect x="350" y="720" width="230" height="28" rx="6" fill="#805AD5"/>
+    <text x="465" y="740" text-anchor="middle" font-size="13" font-weight="bold" fill="#FFFFFF">hw_agent_action Agent 审计</text>
+    <text x="364" y="766" font-size="11" fill="#2D3748">PK  id  BIGINT（确认凭据）</text>
+    <text x="364" y="785" font-size="11" fill="#4A5568">user_id  BIGINT</text>
+    <text x="364" y="804" font-size="11" fill="#4A5568">tool, status, source</text>
+    <text x="364" y="823" font-size="11" fill="#4A5568">before_value, after_value</text>
+    <text x="364" y="842" font-size="11" fill="#4A5568">summary, execute_time</text>
+  </g>
+
+  <!-- 物理外键连线（N:1，从多端指向一端） -->
+  <line x1="350" y1="146" x2="270" y2="146" stroke="#2B6CB0" stroke-width="2" marker-end="url(#fk)"/>
+  <rect x="264" y="80" width="92" height="17" fill="#FFFFFF"/>
+  <text x="310" y="93" text-anchor="middle" font-family="Microsoft YaHei" font-size="10" fill="#2B6CB0">N:1 teacher_id</text>
+
+  <line x1="660" y1="146" x2="580" y2="146" stroke="#2B6CB0" stroke-width="2" marker-end="url(#fk)"/>
+  <rect x="574" y="80" width="92" height="17" fill="#FFFFFF"/>
+  <text x="620" y="93" text-anchor="middle" font-family="Microsoft YaHei" font-size="10" fill="#2B6CB0">N:1 course_id</text>
+
+  <line x1="970" y1="146" x2="890" y2="146" stroke="#2B6CB0" stroke-width="2" marker-end="url(#fk)"/>
+  <rect x="884" y="80" width="92" height="17" fill="#FFFFFF"/>
+  <text x="930" y="93" text-anchor="middle" font-family="Microsoft YaHei" font-size="10" fill="#2B6CB0">N:1 assign_id</text>
+
+  <!-- E -> C assignment_id -->
+  <polyline points="395,310 395,272 765,272 765,232" fill="none" stroke="#2B6CB0" stroke-width="2" marker-end="url(#fk)"/>
+  <rect x="545" y="258" width="126" height="15" fill="#FFFFFF"/>
+  <text x="608" y="270" text-anchor="middle" font-family="Microsoft YaHei" font-size="10" fill="#2B6CB0">N:1 assignment_id</text>
+
+  <!-- E -> A student_id -->
+  <polyline points="465,310 465,250 155,250 155,232" fill="none" stroke="#2B6CB0" stroke-width="2" marker-end="url(#fk)"/>
+  <rect x="260" y="238" width="104" height="15" fill="#FFFFFF"/>
+  <text x="312" y="250" text-anchor="middle" font-family="Microsoft YaHei" font-size="10" fill="#2B6CB0">N:1 student_id</text>
+
+  <!-- G -> E submission_id -->
+  <line x1="465" y1="520" x2="465" y2="442" stroke="#2B6CB0" stroke-width="2" marker-end="url(#fk)"/>
+  <rect x="472" y="472" width="114" height="15" fill="#FFFFFF"/>
+  <text x="529" y="484" font-family="Microsoft YaHei" font-size="10" fill="#2B6CB0">N:1 submission_id</text>
+
+  <!-- F -> E submission_id -->
+  <polyline points="705,520 705,462 545,462 545,442" fill="none" stroke="#2B6CB0" stroke-width="2" marker-end="url(#fk)"/>
+  <rect x="560" y="448" width="114" height="15" fill="#FFFFFF"/>
+  <text x="617" y="460" text-anchor="middle" font-family="Microsoft YaHei" font-size="10" fill="#2B6CB0">N:1 submission_id</text>
+
+  <!-- F -> D item_id -->
+  <polyline points="825,520 825,480 1085,480 1085,232" fill="none" stroke="#2B6CB0" stroke-width="2" marker-end="url(#fk)"/>
+  <rect x="900" y="466" width="78" height="15" fill="#FFFFFF"/>
+  <text x="939" y="478" text-anchor="middle" font-family="Microsoft YaHei" font-size="10" fill="#2B6CB0">N:1 item_id</text>
+
+  <!-- H -> E submission_id -->
+  <polyline points="155,520 155,478 395,478 395,442" fill="none" stroke="#E53E3E" stroke-width="1.8" stroke-dasharray="6,3" marker-end="url(#fk)"/>
+  <rect x="210" y="464" width="114" height="15" fill="#FFFFFF"/>
+  <text x="267" y="476" text-anchor="middle" font-family="Microsoft YaHei" font-size="10" fill="#C53030">N:1 submission_id</text>
+
+  <!-- 审计类表逻辑关联 hw_user（无物理外键） -->
+  <polyline points="155,852 155,880 18,880 18,166 40,166" fill="none" stroke="#805AD5" stroke-width="1.8" stroke-dasharray="5,4" marker-end="url(#lg)"/>
+  <polyline points="465,852 465,880 155,880" fill="none" stroke="#805AD5" stroke-width="1.8" stroke-dasharray="5,4"/>
+  <rect x="150" y="857" width="245" height="17" fill="#FFFFFF"/>
+  <text x="272" y="870" text-anchor="middle" font-family="Microsoft YaHei" font-size="10" fill="#805AD5">user_id 逻辑关联 hw_user（无物理外键）</text>
+
+  <!-- 右侧图例与关系汇总 -->
+  <rect x="660" y="720" width="540" height="132" rx="6" fill="#F7FAFC" stroke="#A0AEC0" stroke-width="1.5"/>
+  <text x="678" y="746" font-family="Microsoft YaHei" font-size="13" font-weight="bold" fill="#2D3748">图例与关系说明</text>
+  <line x1="680" y1="768" x2="740" y2="768" stroke="#2B6CB0" stroke-width="2" marker-end="url(#fk)"/>
+  <text x="752" y="772" font-family="Microsoft YaHei" font-size="11" fill="#4A5568">实线：物理外键（N:1，箭头指向「一」端）</text>
+  <line x1="680" y1="796" x2="740" y2="796" stroke="#805AD5" stroke-width="1.8" stroke-dasharray="5,4" marker-end="url(#lg)"/>
+  <text x="752" y="800" font-family="Microsoft YaHei" font-size="11" fill="#4A5568">紫虚线：审计表 user_id 逻辑关联（无物理外键）</text>
+  <line x1="680" y1="824" x2="740" y2="824" stroke="#E53E3E" stroke-width="1.8" stroke-dasharray="6,3" marker-end="url(#fk)"/>
+  <text x="752" y="828" font-family="Microsoft YaHei" font-size="11" fill="#4A5568">红虚线：行为埋点与提交的关联（失败不影响主流程）</text>
+  <text x="678" y="846" font-family="Microsoft YaHei" font-size="10" fill="#718096">完整字段名、类型、长度、主外键与约束见 5.2 表结构清单</text>
+
+  <text x="620" y="936" text-anchor="middle" font-family="Microsoft YaHei" font-size="11" fill="#718096">图 5-1　数据库实体关系图（ER 图，MySQL 8.0 · course_homework_enhanced，共 10 张表）</text>
+</svg>

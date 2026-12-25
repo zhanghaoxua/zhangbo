@@ -1,0 +1,97 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1240" height="800" viewBox="0 0 1240 800">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#2B6CB0"/>
+    </marker>
+    <marker id="arrowOrange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#C05621"/>
+    </marker>
+    <marker id="arrowDash" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#718096"/>
+    </marker>
+  </defs>
+  <rect width="1240" height="800" fill="#FFFFFF"/>
+  <rect x="0" y="0" width="1240" height="62" fill="#1E3A5F"/>
+  <text x="620" y="40" text-anchor="middle" font-family="Microsoft YaHei" font-size="24" font-weight="bold" fill="#FFFFFF">高校学生课程作业提交批改系统 — 核心业务流程图</text>
+
+  <!-- 泳道背景 -->
+  <rect x="40" y="78" width="320" height="672" fill="#EBF8FF" stroke="#90CDF4" stroke-width="1.5"/>
+  <rect x="360" y="78" width="470" height="672" fill="#F7FAFC" stroke="#CBD5E0" stroke-width="1.5"/>
+  <rect x="830" y="78" width="370" height="672" fill="#FFFAF0" stroke="#FBD38D" stroke-width="1.5"/>
+  <rect x="40" y="78" width="320" height="36" fill="#2B6CB0"/>
+  <rect x="360" y="78" width="470" height="36" fill="#2C7A7B"/>
+  <rect x="830" y="78" width="370" height="36" fill="#C05621"/>
+  <text x="200" y="102" text-anchor="middle" font-family="Microsoft YaHei" font-size="15" font-weight="bold" fill="#FFFFFF">学生（STUDENT）</text>
+  <text x="595" y="102" text-anchor="middle" font-family="Microsoft YaHei" font-size="15" font-weight="bold" fill="#FFFFFF">系统（Spring Boot + MySQL）</text>
+  <text x="1015" y="102" text-anchor="middle" font-family="Microsoft YaHei" font-size="15" font-weight="bold" fill="#FFFFFF">教师 / 管理员（TEACHER / ADMIN）</text>
+
+  <!-- 前置鉴权 -->
+  <rect x="56" y="126" width="1128" height="42" rx="6" fill="#EDF2F7" stroke="#A0AEC0"/>
+  <text x="620" y="152" text-anchor="middle" font-family="Microsoft YaHei" font-size="13" fill="#2D3748">前置：登录鉴权 —— AuthController → UserService 校验状态与 MD5 加盐密码 → 写入 HttpSession + 登录日志 → AuthInterceptor 角色拦截</text>
+
+  <!-- 学生节点 -->
+  <rect x="70" y="195" width="260" height="58" rx="8" fill="#FFFFFF" stroke="#2B6CB0" stroke-width="1.8"/>
+  <text x="200" y="220" text-anchor="middle" font-family="Microsoft YaHei" font-size="13" font-weight="bold" fill="#1A365D">1. 选择作业，填写正文</text>
+  <text x="200" y="240" text-anchor="middle" font-family="Microsoft YaHei" font-size="11" fill="#4A5568">上传作业附件（Multipart）</text>
+
+  <rect x="70" y="285" width="260" height="58" rx="8" fill="#F0FFF4" stroke="#38A169" stroke-dasharray="5,3" stroke-width="1.5"/>
+  <text x="200" y="310" text-anchor="middle" font-family="Microsoft YaHei" font-size="13" font-weight="bold" fill="#22543D">2.（可选）相似度自查</text>
+  <text x="200" y="330" text-anchor="middle" font-family="Microsoft YaHei" font-size="11" fill="#4A5568">提交前查看与已有文本的相似度</text>
+
+  <!-- 系统节点 -->
+  <rect x="400" y="285" width="390" height="64" rx="8" fill="#FFFFFF" stroke="#2C7A7B" stroke-width="1.8"/>
+  <text x="595" y="311" text-anchor="middle" font-family="Microsoft YaHei" font-size="13" font-weight="bold" fill="#234E52">3. 业务规则校验</text>
+  <text x="595" y="333" text-anchor="middle" font-family="Microsoft YaHei" font-size="11" fill="#4A5568">发布时间 · 截止时间 · 迟交开关 · 是否重复提交</text>
+
+  <rect x="400" y="385" width="390" height="68" rx="8" fill="#FFFFFF" stroke="#2C7A7B" stroke-width="1.8"/>
+  <text x="595" y="406" text-anchor="middle" font-family="Microsoft YaHei" font-size="13" font-weight="bold" fill="#234E52">4. 持久化与行为埋点</text>
+  <text x="595" y="426" text-anchor="middle" font-family="Microsoft YaHei" font-size="11" fill="#4A5568">写 hw_submission（SUBMITTED，is_late）· 附件落盘</text>
+  <text x="595" y="444" text-anchor="middle" font-family="Microsoft YaHei" font-size="11" fill="#4A5568">异步写 hw_submit_event（失败不影响主流程）</text>
+
+  <rect x="400" y="480" width="390" height="58" rx="8" fill="#FFF5F5" stroke="#E53E3E" stroke-width="1.5"/>
+  <text x="595" y="505" text-anchor="middle" font-family="Microsoft YaHei" font-size="13" font-weight="bold" fill="#742A2A">风控埋点分析（独立旁路）</text>
+  <text x="595" y="525" text-anchor="middle" font-family="Microsoft YaHei" font-size="11" fill="#4A5568">五类异常检测，结果仅作提示、需人工核实</text>
+
+  <rect x="400" y="570" width="390" height="58" rx="8" fill="#FFFFFF" stroke="#2C7A7B" stroke-width="1.8"/>
+  <text x="595" y="595" text-anchor="middle" font-family="Microsoft YaHei" font-size="13" font-weight="bold" fill="#234E52">9. 统计分析与导出</text>
+  <text x="595" y="615" text-anchor="middle" font-family="Microsoft YaHei" font-size="11" fill="#4A5568">成绩图表 · AI 班级洞察 · 查重报告 · 监考风控 · 导出 CSV</text>
+
+  <!-- 教师节点 -->
+  <rect x="860" y="385" width="310" height="64" rx="8" fill="#FFFFFF" stroke="#C05621" stroke-width="1.8"/>
+  <text x="1015" y="411" text-anchor="middle" font-family="Microsoft YaHei" font-size="13" font-weight="bold" fill="#7B341E">5. 进入提交批改</text>
+  <text x="1015" y="433" text-anchor="middle" font-family="Microsoft YaHei" font-size="11" fill="#4A5568">查看正文 · 下载附件 · 查看查重与埋点提示</text>
+
+  <rect x="860" y="480" width="310" height="58" rx="8" fill="#FFFFFF" stroke="#C05621" stroke-width="1.8"/>
+  <text x="1015" y="505" text-anchor="middle" font-family="Microsoft YaHei" font-size="13" font-weight="bold" fill="#7B341E">6. Rubric 逐项打分 + 评语</text>
+  <text x="1015" y="525" text-anchor="middle" font-family="Microsoft YaHei" font-size="11" fill="#4A5568">可使用 AI 助教生成评语草稿，人工确认</text>
+
+  <rect x="860" y="570" width="310" height="58" rx="8" fill="#F0FFF4" stroke="#38A169" stroke-width="1.8"/>
+  <text x="1015" y="595" text-anchor="middle" font-family="Microsoft YaHei" font-size="13" font-weight="bold" fill="#22543D">7a. GRADED 成绩定稿</text>
+  <text x="1015" y="615" text-anchor="middle" font-family="Microsoft YaHei" font-size="11" fill="#4A5568">迟交按策略扣分 · 写入细则打分表</text>
+
+  <rect x="860" y="655" width="310" height="58" rx="8" fill="#FFF5F5" stroke="#DD6B20" stroke-width="1.8"/>
+  <text x="1015" y="680" text-anchor="middle" font-family="Microsoft YaHei" font-size="13" font-weight="bold" fill="#7B341E">7b. RETURNED 退回重交</text>
+  <text x="1015" y="700" text-anchor="middle" font-family="Microsoft YaHei" font-size="11" fill="#4A5568">填写退回理由，学生端显示待重交</text>
+
+  <rect x="70" y="655" width="260" height="58" rx="8" fill="#FFFFFF" stroke="#2B6CB0" stroke-width="1.8"/>
+  <text x="200" y="680" text-anchor="middle" font-family="Microsoft YaHei" font-size="13" font-weight="bold" fill="#1A365D">8. 待重交 → 重新提交</text>
+  <text x="200" y="700" text-anchor="middle" font-family="Microsoft YaHei" font-size="11" fill="#4A5568">覆盖原记录，resubmit_count+1，分数清空</text>
+
+  <!-- 连线 -->
+  <line x1="200" y1="253" x2="200" y2="285" stroke="#2B6CB0" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="330" y1="314" x2="400" y2="314" stroke="#2B6CB0" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="595" y1="349" x2="595" y2="385" stroke="#2B6CB0" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="790" y1="417" x2="860" y2="417" stroke="#2B6CB0" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="1015" y1="449" x2="1015" y2="480" stroke="#2B6CB0" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="595" y1="453" x2="595" y2="480" stroke="#718096" stroke-width="1.8" stroke-dasharray="5,3" marker-end="url(#arrowDash)"/>
+  <line x1="1015" y1="538" x2="1015" y2="570" stroke="#38A169" stroke-width="2" marker-end="url(#arrow)"/>
+  <rect x="1024" y="544" width="38" height="18" fill="#FFFAF0"/>
+  <text x="1043" y="557" text-anchor="middle" font-family="Microsoft YaHei" font-size="11" fill="#22543D">通过</text>
+  <polyline points="860,509 842,509 842,684 860,684" fill="none" stroke="#C05621" stroke-width="2" marker-end="url(#arrowOrange)"/>
+  <text x="866" y="558" font-family="Microsoft YaHei" font-size="11" fill="#C05621">退回</text>
+  <line x1="860" y1="599" x2="790" y2="599" stroke="#2B6CB0" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="860" y1="684" x2="330" y2="684" stroke="#C05621" stroke-width="2" stroke-dasharray="6,3" marker-end="url(#arrowOrange)"/>
+  <text x="560" y="676" text-anchor="middle" font-family="Microsoft YaHei" font-size="11" fill="#C05621">触发重新提交（重新进入步骤 3 校验）</text>
+
+  <text x="620" y="776" text-anchor="middle" font-family="Microsoft YaHei" font-size="11" fill="#718096">图 3-2　作业提交与批改核心流程图（含埋点风控旁路、退回重交闭环与成绩分析导出）</text>
+</svg>
