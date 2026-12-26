@@ -6,7 +6,7 @@ cd /d "%~dp0.."
 rem ===== Windows Server 启动脚本（前台运行，Ctrl+C 停止） =====
 rem 可在此处直接修改配置，或先设好系统环境变量再运行
 if "%DB_HOST%"=="" set DB_HOST=127.0.0.1
-if "%DB_PORT%"=="" set DB_PORT=3306
+if "%DB_PORT%"=="" set DB_PORT=3308
 if "%DB_NAME%"=="" set DB_NAME=course_homework_enhanced
 if "%DB_USERNAME%"=="" set DB_USERNAME=root
 if "%DB_PASSWORD%"=="" set DB_PASSWORD=

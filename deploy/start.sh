@@ -21,7 +21,7 @@ if [ -f "$CONF_FILE" ]; then
 fi
 
 DB_HOST="${DB_HOST:-127.0.0.1}"
-DB_PORT="${DB_PORT:-3306}"
+DB_PORT="${DB_PORT:-3308}"
 DB_NAME="${DB_NAME:-course_homework_enhanced}"
 DB_USERNAME="${DB_USERNAME:-root}"
 DB_PASSWORD="${DB_PASSWORD:-}"
